@@ -1,27 +1,25 @@
 {
   "schemaVersion": 2,
   "product": "GF2VR",
-  "version": "1.3.13",
-  "scope": "PAIRED_NATIVE_DESKTOP_SOURCE_AND_FOUR_LANGUAGE_PLAYER_DOCS",
+  "version": "1.3.13-bilibili.beta.1",
+  "scope": "BILIBILI_DIRTY_PRERELEASE_WITH_PAIRED_NATIVE_SOURCE",
   "repository": "deadpixel134/GF2Exilium-VR",
-  "nativeSourceReproduction": "EXACT_PAIRED_RELEASE_REPRODUCTION",
+  "nativeSourceReproduction": "BILIBILI_BETA_BUILD_INPUTS_VERIFIED",
   "nativeVariants": [
     {
-      "buildId": "GF2VR-DIRTY-1311-RELEASE001",
-      "dllSha256": "59BB43A485A8EFE6277B924D72F5FDB81B27B0D551901C1DF4F37CC728E37D3C",
+      "buildId": "GF2VR-DIRTY-BILI-001",
+      "dllSha256": "0E9D06C718EB838D9CA3EBA9D514F877B00750E4D890C5105537397C658E38BB",
       "flavor": "Dirty",
-      "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
-      "nativeProofSha256": "026AC68CF2662D9B7D98D6052D92772B7323D39306B53AFE0D28DA63D5CE0C13"
+      "commonCoreSha256": "89F322B7ADFFAE757634FDA1BD3C0F596D4ABC76C4B952A09E7D1FC8F84B9921"
     },
     {
-      "buildId": "GF2VR-CLEAN-1311-RELEASE001",
-      "dllSha256": "8764E8305B351130D102A2E81F85A80AC2787EE534ACE25DF7C465F16F9F5A95",
+      "buildId": "GF2VR-CLEAN-BILI-001",
+      "dllSha256": "F8AA1C157B5782CF1F53ECD7A511CFB90F0C396B5B6B52EC92C0518938506BC1",
       "flavor": "Clean",
-      "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
-      "nativeProofSha256": "20B245A9AF32370D0EE4FF15FD6DCF7F72DD7D6B1A8AB28BE1F1C3438C3A12F3"
+      "commonCoreSha256": "89F322B7ADFFAE757634FDA1BD3C0F596D4ABC76C4B952A09E7D1FC8F84B9921"
     }
   ],
-  "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
+  "commonCoreSha256": "89F322B7ADFFAE757634FDA1BD3C0F596D4ABC76C4B952A09E7D1FC8F84B9921",
   "gameAssetsIncluded": false,
   "userConfigurationIncluded": false,
   "credentialMaterialIncluded": false,
@@ -248,8 +246,8 @@
     },
     {
       "path": "desktop-source/vrmod/src/GF2VR.Configurator/runtime-contract.json",
-      "bytes": 687,
-      "sha256": "10FE861E5750A305925F7A31F6BD371E2ED3611A00CA96D8810AC78B2F80EF46"
+      "bytes": 680,
+      "sha256": "20051BDE7C2597AC6A990D32FFBA2E8F5F18589069D7B20D79D688F6573E4F06"
     },
     {
       "path": "desktop-source/vrmod/src/GF2VR.Installer/BootstrapContractChecks.cs",
@@ -468,8 +466,8 @@
     },
     {
       "path": "desktop-source/vrmod/src/GF2VR.Installer/VariantProfiles.generated.cs",
-      "bytes": 839,
-      "sha256": "04EDECA6DD4BC577FD3B8CB103F74D0AD6CD9E5D3CF02E8A951CACAF738ACEF8"
+      "bytes": 825,
+      "sha256": "A4761F6BA72D844887CC071F623D3348F9E2AE88A1E0A0CB0E73A77025837220"
     },
     {
       "path": "desktop-source/vrmod/src/desktop-shared/dirty/ContactConfig.cs",
@@ -2398,13 +2396,13 @@
     },
     {
       "path": "native-source/variants/Clean/native-build.json",
-      "bytes": 7627,
-      "sha256": "C3BEF28734E7C6DFD94C9DD46228D69B15190FF4AFFB3D8B561EAFAC237CF3FC"
+      "bytes": 7620,
+      "sha256": "0F1F7B8622A20E97588BAEF2BD5DFB2DB42FFC60C0C130683B4F0B56C9C5721D"
     },
     {
       "path": "native-source/variants/Clean/overlay/build-config/probe_config.h",
-      "bytes": 801,
-      "sha256": "E633ECD9013B63A49605C75BA4BA8D0DC200803CE21175B537AA090C92A1A7E8"
+      "bytes": 766,
+      "sha256": "306EEC477F090251BFE34204F410359DA75579345171C7962DC897A7141402F5"
     },
     {
       "path": "native-source/variants/Clean/overlay/src/stereo/gf2_touch_bridge_package.h",
@@ -2423,13 +2421,13 @@
     },
     {
       "path": "native-source/variants/Dirty/native-build.json",
-      "bytes": 7681,
-      "sha256": "0A1010E966EB158DFF3EF927401ED3AE3F6968F75588879AF2FAC8D3F68641CE"
+      "bytes": 7674,
+      "sha256": "770D17B6FCC25FBA16DB205EEB481E1F74B716668DFD03A4CC9E4FB220996D72"
     },
     {
       "path": "native-source/variants/Dirty/overlay/build-config/probe_config.h",
-      "bytes": 801,
-      "sha256": "6E392C39B418E0268C28E1D625AD1A3F313828D4B451A8DA19BA55A6DCEE9E83"
+      "bytes": 766,
+      "sha256": "BB105232CD567CB4D8A151EFA8B37ABF597631312C3302AB1ED00F6D5DF32CA6"
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/contact_haptic_config.h",
@@ -3418,8 +3416,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/render_pipeline_integration.c",
-      "bytes": 235762,
-      "sha256": "836DD8AE44BCDB19582D9D34693D7417B46D719294D01029BCCF6819D6D53A1A"
+      "bytes": 236143,
+      "sha256": "AD4E4EE25ABE623E6FA57112C53E82369716F8F35AE2D1FD678136C850CE4B16"
     },
     {
       "path": "native-source/variants/common/src/stereo/render_scale_config.h",
@@ -3513,8 +3511,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/stereo_hooks.h",
-      "bytes": 6855,
-      "sha256": "1F4C3EE58748ABA6E4DA16FAA6DBF37C730EA008A2CD0953CD1CE68F60DE581F"
+      "bytes": 8079,
+      "sha256": "BAA0F88D9F1AF6BA00A436A766833ABA7B4A282FAAC836F1D85F0B6D817E8E36"
     },
     {
       "path": "native-source/variants/common/src/stereo/test_activity_ui_dead_retire.c",
@@ -4117,6 +4115,31 @@
       "sha256": "F3C0B2568EE8A40B0B087F0807FF213ED916009FB33DF474E7AFE094CC7E973F"
     },
     {
+      "path": "release/1.3.13-bilibili.beta.1-DOTNET-NOTICES.txt",
+      "bytes": 80610,
+      "sha256": "F1397F2F89BAEF359BBC7BA5DCFB16DCF2CBCA5238B950CE0C7AF7E21A5C716C"
+    },
+    {
+      "path": "release/1.3.13-bilibili.beta.1-common-source-manifest.txt",
+      "bytes": 26905,
+      "sha256": "89F322B7ADFFAE757634FDA1BD3C0F596D4ABC76C4B952A09E7D1FC8F84B9921"
+    },
+    {
+      "path": "release/1.3.13-bilibili.beta.1-dirty-package-manifest.json",
+      "bytes": 4686,
+      "sha256": "7314534DC234AF6641226385054A8969D4B4B23AD4A301D92CF9C93F050EF477"
+    },
+    {
+      "path": "release/1.3.13-bilibili.beta.1-native-metadata.json",
+      "bytes": 608,
+      "sha256": "B1E21936FD65FDADD0F923FA3FDC9D429D4010E02A825DCCB6C1FCBCD5A8452E"
+    },
+    {
+      "path": "release/1.3.13-bilibili.beta.1.md",
+      "bytes": 1970,
+      "sha256": "8D7FF2D4EE8EB0B721AFE17FF3E1B2163FCF2695A85B3C4E7A2AC9A05D205967"
+    },
+    {
       "path": "release/1.3.13-binary-reuse.json",
       "bytes": 5951,
       "sha256": "CAF53B21FFBBD1836F6A50B98ADDCE9FD887EEEBC62D197F2E57B1D9736A8278"
@@ -4516,19 +4539,10 @@
     "languageNavigationPlacement": "First line of every root README, as a level-2 heading for larger text, above the title and creator/community/support block"
   },
   "currentNativeSourceIdentity": {
-    "algorithm": "SHA256 sorted path NUL SHA256 LF rows, excluding variant bridge overlay",
-    "commonCoreSha256": "8E7A3F014A5B1E7B13FCDBDB3A0ACE2051D408EAA8983DD6E7A23AC6E7306109",
-    "manifest": "release/1.3.10-core-source-manifest.txt",
+    "algorithm": "GF2VR-COMMON-SOURCE-MANIFEST-V1",
+    "commonCoreSha256": "89F322B7ADFFAE757634FDA1BD3C0F596D4ABC76C4B952A09E7D1FC8F84B9921",
+    "manifest": "release/1.3.13-bilibili.beta.1-common-source-manifest.txt",
     "nativeBytesUnchanged": false,
-    "runtimeAcceptance": "SURFACE004_CONTACT_USER_CONFIRMED_PLATFORM_UNSPECIFIED; WORLDGRIP_DEFAULT_ONLY_DELTA_AUTOMATED; CLEAN_OFFLINE_ONLY"
-  },
-  "documentationOnlyRelease": {
-    "binaryBaseVersion": "1.3.12",
-    "nativeBaseVersion": "1.3.11",
-    "nativeAndDesktopBytesUnchanged": true,
-    "nativeReuseRecord": "release/1.3.13-native-reuse.json",
-    "binaryReuseRecord": "release/1.3.13-binary-reuse.json",
-    "artSourceRecord": "docs/images/controller-art-source.json",
-    "scope": "Official controller art, localized controls guides and text layout; no runtime behavior changes or new HMD acceptance."
+    "runtimeAcceptance": "BILIBILI_IN_GAME_STEREO_AND_WORLD_DRAG_PENDING"
   }
 }

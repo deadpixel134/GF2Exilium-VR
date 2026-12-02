@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "build": "GF2VR-DIRTY-1311-RELEASE001",
+  "build": "GF2VR-DIRTY-BILI-001",
   "expectedDllSha256": "59BB43A485A8EFE6277B924D72F5FDB81B27B0D551901C1DF4F37CC728E37D3C",
   "compiler": "zig0.16.0",
   "sdk": "Windows10SDK10.0.26100.0",

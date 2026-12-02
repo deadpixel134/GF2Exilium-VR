@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "build": "GF2VR-CLEAN-1311-RELEASE001",
+  "build": "GF2VR-CLEAN-BILI-001",
   "expectedDllSha256": "8764E8305B351130D102A2E81F85A80AC2787EE534ACE25DF7C465F16F9F5A95",
   "compiler": "zig0.16.0",
   "sdk": "Windows10SDK10.0.26100.0",
