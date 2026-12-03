@@ -16,8 +16,14 @@ internal sealed class UpdateService
         catch (InstallError e) { initial = e; }
         string version = receipt?.Version ?? System.Reflection.Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
         if (!client.Available) return new(null, null, null, "updateAccess");
-        byte[] catalog = await client.Releases(token);
-        string? discovered = UpdatePolicy.DiscoverVersion(catalog, version);
+        byte[] catalog; string? discovered;
+        // A failed release-list read is not a ZIP/descriptor problem and must not be reported as one.
+        try { catalog = await client.Releases(token); discovered = UpdatePolicy.DiscoverVersion(catalog, version); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        catch (OperationCanceledException) { throw new InstallError("updateAccess"); }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or IOException) { throw new InstallError("updateAccess"); }
+        catch (InstallError e) when (e.Key == "updateAccess") { throw; }
+        catch (Exception) { throw new InstallError("updateCatalog"); }
         if (discovered == null) return new(null, null, null, "updateCurrent", Refusal: initial);
         string page = UpdatePolicy.ReleasePage(discovered);
         string? notes = UpdatePolicy.ReleaseBody(catalog, discovered);

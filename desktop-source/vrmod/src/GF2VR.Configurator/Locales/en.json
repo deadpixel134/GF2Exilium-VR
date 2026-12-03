@@ -92,6 +92,7 @@
   "updateQuestion": "Update to {0}? Close the game. Settings will close for replacement, then reopen.",
   "updateDownloading": "Downloading and verifying update",
   "updateFailed": "Update check/preparation failed. Current installation and settings are preserved.",
+  "updateCatalog": "Could not read the public update list. Your installed files are not affected. Try again later or check the GitHub releases page for a new version.",
   "updateInvalid": "The update ZIP/descriptor version or integrity could not be verified. Installation was not started. Download the official full ZIP matching Clean or Dirty again and inspect it with its included Installer.",
   "updateParent": "Settings did not exit; update was cancelled.",
   "updateAvailableVersion": "Version {0} is available. Review and confirm to update.",

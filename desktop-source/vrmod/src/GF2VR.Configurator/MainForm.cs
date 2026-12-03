@@ -182,8 +182,8 @@ internal sealed partial class MainForm : Form
             }
             catch (Exception) { updateHint.SetToolTip(updateStatus, updateStatus.AccessibleName + "\n" + Texts.Get("updateNoticeSaveFailed")); }
         }
-        catch (OperationCanceledException) { }
-        catch (Exception ex) { if (!IsDisposed) UpdateState("updateFailed", ex as InstallError ?? new InstallError("updateInvalid")); }
+        catch (OperationCanceledException) when (updateCancel.IsCancellationRequested) { }
+        catch (Exception ex) { if (!IsDisposed) UpdateState("updateFailed", ex as InstallError ?? new InstallError("updateCatalog")); }
     }
     private async Task ApplyUpdate()
     {

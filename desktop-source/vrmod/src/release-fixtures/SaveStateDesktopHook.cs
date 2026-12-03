@@ -128,6 +128,6 @@ internal static class StartupHook
     private sealed class EmptyCatalog:HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r,CancellationToken token)
-        {requests++;Require(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/deadpixel134/GF2Exilium-VR/releases?per_page=20","Catalog only");return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("[]"),RequestMessage=r});}
+        {requests++;Require(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/deadpixel134/GF2Exilium-VR/releases?per_page=10","Catalog only");return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("[]"),RequestMessage=r});}
     }
 }

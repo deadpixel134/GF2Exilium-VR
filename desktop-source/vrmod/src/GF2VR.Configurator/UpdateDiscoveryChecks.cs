@@ -29,12 +29,14 @@ internal static class UpdateDiscoveryChecks
         var descriptorAsset = Asset(102, UpdatePolicy.DescriptorFor(prior.BuildFlavor), meta.Length, Paths.Hash(meta));
         byte[] Catalog() => Contract.Encode(new JsonArray(new JsonObject { ["id"] = 101, ["draft"] = false, ["prerelease"] = false, ["published_at"] = "2026-10-25T00:00:00Z", ["tag_name"] = mode == "same" ? "v"+prior.Version : "v"+offeredVersion,
             ["body"] = "## ko\n- 설정 개선\n## en\n- Settings improvements",
+            ["padding"] = mode == "grown" ? new string('x', 1024 * 1024) : mode == "huge" ? new string('x', UpdatePolicy.MaxCatalog) : "",
             ["assets"] = mode == "manual" ? new JsonArray() : new JsonArray(descriptorAsset.DeepClone(), Asset(103, d.ArchiveName, 100, d.ArchiveSha256)) }));
         HttpResponseMessage Response(HttpRequestMessage r)
         {
             if (mode == "offline") throw new HttpRequestException("INERT OFFLINE FIXTURE");
+            if (mode == "timeout") throw new TaskCanceledException("INERT TIMEOUT FIXTURE");
             string url = r.RequestUri!.AbsoluteUri; byte[] b;
-            if (url.EndsWith("releases?per_page=20", StringComparison.Ordinal)) b = Catalog();
+            if (url == UpdatePolicy.CatalogUrl) b = Catalog();
             else if (url.EndsWith("assets/102", StringComparison.Ordinal)) b = Contract.Encode(descriptorAsset);
             else if (url.EndsWith("/"+UpdatePolicy.DescriptorFor(prior.BuildFlavor), StringComparison.Ordinal)) b = meta;
             else { archives++; throw new InvalidDataException("Discovery attempted archive access"); }
@@ -58,7 +60,11 @@ internal static class UpdateDiscoveryChecks
         try { var invalid=service.Check(root,default).GetAwaiter().GetResult(); Check(invalid.DiscoveredVersion==offeredVersion&&invalid.State=="updateManual"&&invalid.Refusal?.Key=="badState","invalid receipt still discovers version without application"); }
         finally { File.WriteAllBytes(receiptPath,realReceipt); }
         mode="same"; Check(service.Check(root,default).GetAwaiter().GetResult().DiscoveredVersion == null,"same version has no notification");
-        mode="offline"; bool refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(HttpRequestException) {refused=true;} Check(refused,"offline leaves installation usable");
+        mode="offline"; bool refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateAccess") {refused=true;} Check(refused,"offline leaves installation usable");
+        mode="timeout"; refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateAccess") {refused=true;} Check(refused,"timeout is reported as a connection failure");
+        mode="huge"; refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateCatalog") {refused=true;} Check(refused,"unbounded list is refused as a list failure");
+        mode="grown"; var grown=service.Check(root,default).GetAwaiter().GetResult();
+        Check(Catalog().Length>344443 && grown.State=="updateAvailable" && grown.DiscoveredVersion==offeredVersion && UpdateSummary.Create(grown.ReleaseNotesBody,"en")=="\u2022 Settings improvements","grown public list still notifies with notes");
         Check(archives == 0 && engine.ReceiptHash(root) == before, "discovery performs no archive download/install");
         var store = new SettingsStore(root,true); store.Load();
         string pref = Path.Combine(root,"vrmod/config/configurator.json");
