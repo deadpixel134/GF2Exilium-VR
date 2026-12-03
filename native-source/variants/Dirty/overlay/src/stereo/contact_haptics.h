@@ -21,6 +21,12 @@ static int contact_haptic_lock(ContactHapticMailbox *m) {
     unsigned expected=0;
     return __atomic_compare_exchange_n(&m->lock,&expected,1,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED);
 }
+/* Bounded telemetry only: never gates, delays or retries feedback. Each
+   owner thread passes its own counter. */
+static void contact_haptic_event(const char *name,unsigned *budget,unsigned long long value) {
+    if(*budget>=512 || !GF2VR_LOGGING_ALLOWED())return;
+    ++*budget;event(name,value,GetCurrentThreadId());
+}
 static void contact_haptic_publish(unsigned mask,unsigned long long epoch,
     unsigned long long generation,unsigned long long tick,unsigned route) {
     ContactHapticMailbox *m=&contact_haptic_mailbox;
@@ -99,14 +105,26 @@ static XrResult contact_haptic_suggest(ContactHapticActions *a,PFN_xrSuggestInte
 static unsigned contact_haptic_take(unsigned long long epoch,unsigned long long generation,unsigned long long now) {
     ContactHapticMailbox *m=&contact_haptic_mailbox;
     if(!contact_haptic_lock(m))return 0;
-    unsigned mask=m->mask;m->mask=0;
+    unsigned mask=m->mask;m->mask=0;unsigned queued=mask;
     unsigned route=__atomic_load_n(&contact_haptic_route,__ATOMIC_ACQUIRE);
     if(!(route&1u) || route!=m->route || !epoch || !generation || epoch!=m->epoch || generation!=m->generation)mask=0;
     for(unsigned h=0;h<2;++h)if(now<m->tick[h] || now-m->tick[h]>100)mask&=~(1u<<h);
-    __atomic_store_n(&m->lock,0,__ATOMIC_RELEASE);return mask;
+    __atomic_store_n(&m->lock,0,__ATOMIC_RELEASE);
+    /* XR owner: low byte queued hands, next byte hands that survived. */
+    static unsigned taken;
+    if(queued)contact_haptic_event("contact_haptic_taken",&taken,(unsigned long long)queued|((unsigned long long)mask<<8));
+    return mask;
 }
 static void contact_haptic_frame(ContactHapticActions *a,unsigned long long epoch,unsigned long long generation,
     unsigned long long now,int eligible,unsigned tracked) {
+    /* Bits: 0 eligible, 1 action, 2 amplitude, 3 duration; 8-15 profiles;
+       16-23 strength percent; 32-63 duration in milliseconds. */
+    static unsigned gates,applies;static unsigned long long prior_gate=~0ull;
+    unsigned long long gate=(eligible?1ull:0)|(a->action?2ull:0)|(a->settings.amplitude>0?4ull:0)|
+        (a->settings.duration>0?8ull:0)|((unsigned long long)(a->profiles&255u)<<8)|
+        ((unsigned long long)(unsigned)(a->settings.amplitude*100.f+.5f)<<16)|
+        ((unsigned long long)(unsigned)(a->settings.duration/1000000)<<32);
+    if(gate!=prior_gate){prior_gate=gate;contact_haptic_event("contact_haptic_gate",&gates,gate);}
     if(!eligible || !a->action || !a->profiles || a->settings.amplitude<=0 || a->settings.duration<=0){contact_haptic_cancel(a);return;}
     contact_haptic_eligibility(1);
     unsigned mask=contact_haptic_take(epoch,generation,now);
@@ -121,7 +139,10 @@ static void contact_haptic_frame(ContactHapticActions *a,unsigned long long epoc
         XrHapticVibration pulse={0};pulse.type=XR_TYPE_HAPTIC_VIBRATION;
         pulse.duration=a->settings.duration;
         pulse.frequency=XR_FREQUENCY_UNSPECIFIED;pulse.amplitude=a->settings.amplitude;
-        if(a->apply(a->session,&info,(const XrHapticBaseHeader *)&pulse)==XR_SUCCESS)a->active|=1u<<h;
+        XrResult applied=a->apply(a->session,&info,(const XrHapticBaseHeader *)&pulse);
+        if(applied==XR_SUCCESS)a->active|=1u<<h;
+        /* Low byte hand; high 32 bits OpenXR result. */
+        contact_haptic_event("contact_haptic_apply",&applies,h|((unsigned long long)(unsigned)applied<<32));
     }
 }
 #endif

@@ -3,11 +3,11 @@
 namespace GF2VR.Installer;
 internal static class VariantProfiles
 {
-    internal const string CleanBuild="GF2VR-CLEAN-1311-RELEASE001";
-    internal const string DirtyBuild="GF2VR-DIRTY-1311-RELEASE001";
-    internal const string CleanHash="8764E8305B351130D102A2E81F85A80AC2787EE534ACE25DF7C465F16F9F5A95";
-    internal const string DirtyHash="59BB43A485A8EFE6277B924D72F5FDB81B27B0D551901C1DF4F37CC728E37D3C";
-    internal const string CommonCoreSha256="5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843";
+    internal const string CleanBuild="GF2VR-CLEAN-1314-RELEASE001";
+    internal const string DirtyBuild="GF2VR-DIRTY-1314-RELEASE001";
+    internal const string CleanHash="DE307D5962CB6F37B93457F2CCE393AC12FAD878DDA2315B82F195BE6ED602C5";
+    internal const string DirtyHash="4EA31B65303B6A904D271415A6ABB4CEF2E92EEEF73959142D5F0853224AD3E3";
+    internal const string CommonCoreSha256="5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B";
     internal static bool IsVariant(string? id) => id is CleanBuild or DirtyBuild;
     internal static string? Flavor(string? id) => id == CleanBuild ? "Clean" : id == DirtyBuild ? "Dirty" : null;
 }

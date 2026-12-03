@@ -2,6 +2,14 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.14
+
+- Bilibiliクライアント（リソース4.0.5142）でゲームの描画機能の読み込みが遅れても、1秒ごとに再試行して立体表示を接続します。
+- Bilibili版のホーム画面の構造も認識します。グローバル版の既存の認識条件は維持します。
+- Dirtyの接触振動の要求と処理結果を診断ログに記録します。ログ記録を有効にした場合のみ残ります。
+
+[1.3.14](../release-notes/1.3.14.ja.md)
+
 ## 1.3.13
 
 - 通常VR・ゲーム操作の図をMeta Quest 3 Touch Plus公式原画へ変更しました。

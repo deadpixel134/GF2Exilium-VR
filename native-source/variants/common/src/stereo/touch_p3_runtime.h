@@ -370,6 +370,9 @@ static void touch_p3_contact_service(void){
         int mask=0;void *feedback[]={&t2.epoch,&t2.generation,&mask};
         void *exception=0;unsigned prior=t2.busy;t2.busy=1;
         sa.runtime_invoke(t2.contact_haptics,0,feedback,&exception);t2.busy=prior;
+        static unsigned edges;
+        if(exception || mask)contact_haptic_event(exception?"contact_haptic_fault":"contact_haptic_edge",&edges,
+            (U64)((unsigned)mask&255u)|((U64)(stable!=0)<<8)|((U64)(route&1u)<<9));
         if(exception)t2.contact_haptics=0; /* Optional feedback cannot fault hands/contact. */
         else if(stable && (route&1u) && mask>0 && mask<=3)
             contact_haptic_publish((unsigned)mask,t2.epoch,t2.generation,GetTickCount64(),route);
