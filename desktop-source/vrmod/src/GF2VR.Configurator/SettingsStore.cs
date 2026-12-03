@@ -453,6 +453,7 @@ internal sealed class SettingsStore
                     committed.Add(pair.Key);
                 }
                 store.Load();
+                store.PruneBackups();
             }
             catch
             {
@@ -479,6 +480,21 @@ internal sealed class SettingsStore
             try { foreach (string temp in staged.Values) try { if (File.Exists(temp)) File.Delete(temp); } catch (IOException) { } }
             finally { held.Dispose(); }
         }
+    }
+
+    private const int KeptBackups = 3;
+    // Only our exact transaction backups; the newest few per document stay as a safety net.
+    private void PruneBackups()
+    {
+        foreach (string file in Fields.Files)
+            try
+            {
+                var old = new DirectoryInfo(Config).GetFiles(file + ".*.bak")
+                    .Where(f => f.Name.Length == file.Length + 37 && Guid.TryParseExact(f.Name.Substring(file.Length + 1, 32), "N", out _))
+                    .OrderByDescending(f => f.LastWriteTimeUtc).Skip(KeptBackups);
+                foreach (var backup in old) { CheckPath(backup.FullName); backup.Delete(); }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SettingsError) { } // Never fail a completed save.
     }
 
     internal void RestoreLive(Dictionary<string, byte[]?> before, Dictionary<string, byte[]> after)

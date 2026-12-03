@@ -28,11 +28,12 @@ internal sealed class GithubOwnerClient
         if (bytes.LongLength != asset.Bytes || !Paths.Equal(Paths.Hash(bytes), asset.Hash)) throw new InstallError("updateInvalid");
         return bytes;
     }
-    internal async Task Download(ReleaseAsset asset, string file, CancellationToken token)
+    // A large archive has no total time limit: only a connection that stops delivering data fails.
+    internal async Task Download(ReleaseAsset asset, string file, CancellationToken token, IProgress<int>? progress = null, TimeSpan? stall = null)
     {
         var uri = await DownloadUri(asset, token);
         using var output = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true);
-        await Request(uri, true, output, asset.Bytes, TimeSpan.FromMinutes(3), token);
+        await Request(uri, true, output, asset.Bytes, stall ?? TimeSpan.FromSeconds(60), token, renew: true, progress);
         await output.FlushAsync(token); output.Flush(true);
         if (output.Length != asset.Bytes) throw new InstallError("updateInvalid");
         output.Close(); if (!Paths.Equal(Paths.FileHash(file), asset.Hash)) throw new InstallError("updateInvalid");
@@ -60,7 +61,8 @@ internal sealed class GithubOwnerClient
     }
     private static bool Allowed(Uri uri) => uri.Scheme == "https" && uri.IsDefaultPort && uri.UserInfo == "" && uri.Fragment == "" &&
         (uri.Host is "api.github.com" or "github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com");
-    private async Task Request(Uri uri, bool binary, Stream output, long limit, TimeSpan timeout, CancellationToken token)
+    private async Task Request(Uri uri, bool binary, Stream output, long limit, TimeSpan timeout, CancellationToken token,
+        bool renew = false, IProgress<int>? progress = null)
     {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(token); cancel.CancelAfter(timeout);
         for (int redirects = 0; redirects <= 5; ++redirects)
@@ -79,12 +81,15 @@ internal sealed class GithubOwnerClient
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength > limit) throw new InstallError("updateInvalid");
             using var input = await response.Content.ReadAsStreamAsync(cancel.Token);
-            byte[] buffer = new byte[65536]; long total = 0;
+            byte[] buffer = new byte[65536]; long total = 0; int shown = -1;
             while (true)
             {
                 int read = await input.ReadAsync(buffer, cancel.Token); if (read == 0) return;
+                if (renew) cancel.CancelAfter(timeout);
                 if ((total += read) > limit) throw new InstallError("updateInvalid");
                 await output.WriteAsync(buffer.AsMemory(0, read), cancel.Token);
+                int percent = (int)(total * 100 / limit);
+                if (progress != null && percent != shown) progress.Report(shown = percent);
             }
         }
         throw new InstallError("updateAccess");

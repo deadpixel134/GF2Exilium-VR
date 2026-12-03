@@ -33,7 +33,7 @@ internal static class UpdateDiscoveryChecks
             ["assets"] = mode == "manual" ? new JsonArray() : new JsonArray(descriptorAsset.DeepClone(), Asset(103, d.ArchiveName, 100, d.ArchiveSha256)) }));
         HttpResponseMessage Response(HttpRequestMessage r)
         {
-            if (mode == "offline") throw new HttpRequestException("INERT OFFLINE FIXTURE");
+            if (mode is "offline") throw new HttpRequestException("INERT OFFLINE FIXTURE");
             if (mode == "timeout") throw new TaskCanceledException("INERT TIMEOUT FIXTURE");
             string url = r.RequestUri!.AbsoluteUri; byte[] b;
             if (url == UpdatePolicy.CatalogUrl) b = Catalog();
@@ -62,6 +62,22 @@ internal static class UpdateDiscoveryChecks
         mode="same"; Check(service.Check(root,default).GetAwaiter().GetResult().DiscoveredVersion == null,"same version has no notification");
         mode="offline"; bool refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateAccess") {refused=true;} Check(refused,"offline leaves installation usable");
         mode="timeout"; refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateAccess") {refused=true;} Check(refused,"timeout is reported as a connection failure");
+        string updates=Path.Combine(fixture,"updates");
+        foreach(string failure in new[]{"offline","timeout"})
+        {
+            mode=failure;string? key=null;
+            try { service.Stage(root,good.Release!,good.Descriptor!,good.Bytes!,default,null,updates).GetAwaiter().GetResult(); } catch(InstallError e) { key=e.Key; }
+            Check(key=="updateAccess"&&Directory.GetFileSystemEntries(updates).Length==0,"failed download is explained and leaves no files: "+failure);
+        }
+        using(var stop=new CancellationTokenSource())
+        {
+            stop.Cancel();bool canceled=false;
+            try { service.Stage(root,good.Release!,good.Descriptor!,good.Bytes!,stop.Token,null,updates).GetAwaiter().GetResult(); } catch(OperationCanceledException) { canceled=true; }
+            Check(canceled&&Directory.GetFileSystemEntries(updates).Length==0,"user cancel is not an error and leaves no files");
+        }
+        string receiptFile=Path.Combine(root,"vrmod/installer/install-state.json");mode="valid";
+        using(new FileStream(receiptFile,FileMode.Open,FileAccess.Read,FileShare.None))
+        { var locked=service.Check(root,default).GetAwaiter().GetResult(); Check(locked.DiscoveredVersion==offeredVersion&&locked.Refusal?.Key=="fileError","locked receipt is a file problem, not a list problem"); }
         mode="huge"; refused=false; try { service.Check(root,default).GetAwaiter().GetResult(); } catch(InstallError e) when(e.Key=="updateCatalog") {refused=true;} Check(refused,"unbounded list is refused as a list failure");
         mode="grown"; var grown=service.Check(root,default).GetAwaiter().GetResult();
         Check(Catalog().Length>344443 && grown.State=="updateAvailable" && grown.DiscoveredVersion==offeredVersion && UpdateSummary.Create(grown.ReleaseNotesBody,"en")=="\u2022 Settings improvements","grown public list still notifies with notes");

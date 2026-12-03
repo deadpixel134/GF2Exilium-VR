@@ -29,6 +29,8 @@ internal sealed partial class MainForm : Form
     private Label? pcOutputAvailability;
     private readonly Label updateStatus = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(71, 87, 110) };
     private readonly CancellationTokenSource updateCancel = new();
+    private CancellationTokenSource? download;
+    private int downloadPercent = -1;
     private string updateKey = "updateIdle";
     private InstallError? updateRefusal;
     private readonly ToolTip updateHint = new();
@@ -133,7 +135,7 @@ internal sealed partial class MainForm : Form
         FormClosing += (_, e) => { if (saving || (smokeFolder == null && !Discard())) e.Cancel = true; };
         LoadRoot(root); Translate();
         if (smoke != null) Shown += (_, _) => Smoke();
-        else Shown += async (_, _) => await CheckUpdates();
+        else Shown += async (_, _) => { _ = Task.Run(() => UpdateStageCleanup.Run()); await CheckUpdates(); };
         FormClosed += (_, _) => { updateCancel.Cancel(); updateHint.Dispose(); };
     }
 
@@ -148,11 +150,11 @@ internal sealed partial class MainForm : Form
     {
         updateKey = key; updateRefusal = refusal;
         updateStatus.Text = updateVersion != null && key == "updateManual" ? Texts.Format("updateManualVersion", updateVersion) :
-            key == "updateAvailable" && updateVersion != null ? Texts.Format("updateAvailableVersion", updateVersion) : refusal != null ? Texts.Get("updateDetails") : Texts.Get(key);
+            key == "updateAvailable" && updateVersion != null ? Texts.Format("updateAvailableVersion", updateVersion) : refusal != null ? Texts.Get("updateDetails") : Texts.Get(key) + (key == "updateDownloading" && downloadPercent >= 0 ? " " + downloadPercent + "%" : "");
         updateStatus.Cursor = refusal == null ? Cursors.Default : Cursors.Hand;
         updateStatus.AccessibleName = updateStatus.Text + (refusal == null ? "" : "\n" + Texts.UpdateError(refusal));
         updateHint.SetToolTip(updateStatus, updateStatus.AccessibleName);
-        updateButton.Text = Texts.Get("updateAction");
+        updateButton.Text = Texts.Get(download == null ? "updateAction" : "liveCancel");
         releasePage.Text = Texts.Get("updateOpenRelease");
         releasePage.Visible = updateVersion != null;
     }
@@ -187,19 +189,33 @@ internal sealed partial class MainForm : Form
     }
     private async Task ApplyUpdate()
     {
+        if (download != null) { download.Cancel(); return; }
         if (readyUpdate is not { } ready || store?.Root != ready.Root) return;
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(updateCancel.Token);
         try
         {
             if (MessageBox.Show(this, Texts.Format("updateQuestion", ready.Release.Version), Texts.Get("title"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             if (!Discard()) return;
-            Enabled = false; UpdateState("updateDownloading");
-            var staged = await new UpdateService().Stage(ready.Root, ready.Release, ready.Descriptor, ready.Bytes, updateCancel.Token);
-            if (IsDisposed || updateCancel.IsCancellationRequested) return;
+            SetDownloading(cancel); UpdateState("updateDownloading");
+            var progress = new Progress<int>(percent =>
+            { if (!IsDisposed && download == cancel && !cancel.IsCancellationRequested) { downloadPercent = percent; UpdateState("updateDownloading"); } });
+            var staged = await new UpdateService().Stage(ready.Root, ready.Release, ready.Descriptor, ready.Bytes, cancel.Token, progress);
+            cancel.Token.ThrowIfCancellationRequested();
+            if (IsDisposed) return;
             UpdateStaging.Handoff(staged); dirty = false; Close();
         }
-        catch (OperationCanceledException) { }
-        catch (Exception ex) { if (!IsDisposed) UpdateState("updateFailed", ex as InstallError ?? new InstallError("updateInvalid")); } // No raw auth/transport stderr in UI/log.
-        finally { if (!IsDisposed) Enabled = true; }
+        catch (OperationCanceledException) { if (!IsDisposed) UpdateState("updateAvailable"); }
+        catch (Exception ex) { if (!IsDisposed) UpdateState("updateFailed", UpdateService.Refusal(ex)); } // No raw auth/transport stderr in UI/log.
+        finally { if (!IsDisposed) SetDownloading(null); }
+    }
+    // The update button becomes Cancel; the window stays responsive but settings cannot change meanwhile.
+    private void SetDownloading(CancellationTokenSource? active)
+    {
+        download = active; downloadPercent = -1;
+        tabs.Enabled = languages.Enabled = rootBox.Parent!.Enabled = active == null;
+        foreach (Control action in actions.Controls) if (action != updateButton) action.Enabled = active == null;
+        updateButton.Text = Texts.Get(active == null ? "updateAction" : "liveCancel");
+        UpdateSave();
     }
 
     private Label Label(string key)
@@ -422,7 +438,7 @@ internal sealed partial class MainForm : Form
     }
     private void UpdateSave()
     {
-        save.Enabled = store != null && !saving;
+        save.Enabled = store != null && !saving && download == null;
         Text = Texts.Get("title") + (dirty ? " *" : "");
         if (status.Tag is string key)
             status.Text = Texts.Get(key) + (dirty && key is not ("unsaved" or "saveFailed") ? " · " + Texts.Get("unsaved") : "");

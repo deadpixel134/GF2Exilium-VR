@@ -20,7 +20,7 @@ internal sealed partial class InstallationEngine
         if (bytes == null) return null;
         var p = Contract.Read<PostprocessState>(bytes);
         string[] allowed = ["transactionFinalize", "logCleanup", "settingsProtection", "updateResult"];
-        if (p.SchemaVersion != 1 || p.Root != root || p.TransactionId != id || p.Operation is not ("install" or "repair" or "remove") ||
+        if (p.SchemaVersion != 1 || !string.Equals(p.Root, root, StringComparison.OrdinalIgnoreCase) || p.TransactionId != id || p.Operation is not ("install" or "repair" or "remove") ||
             p.PendingSteps == null || p.PendingSteps.Length > 4 || p.PendingSteps.Distinct(StringComparer.Ordinal).Count() != p.PendingSteps.Length ||
             p.PendingSteps.Any(s => !allowed.Contains(s, StringComparer.Ordinal)) ||
             (p.UpdateStage == null && p.PendingSteps.Contains("updateResult"))) throw new InstallError("badState");
@@ -102,8 +102,10 @@ internal sealed partial class InstallationEngine
         }
         else Paths.WriteNew(output, result);
     }
-    private sealed record UpdateResult(bool Passed, string Version, string TransactionId);
+    internal sealed record UpdateResult(bool Passed, string Version, string TransactionId);
 
+    internal static bool HasUnfinishedPostprocessing(string root, string id)
+        => ReadPostprocess(Paths.Root(root), id) is { PendingSteps.Length: > 0 };
     internal OperationResult RetryPostprocessing(string root, string id)
     {
         root = Paths.Root(root); using var guard = new OperationLock(root); Stopped();

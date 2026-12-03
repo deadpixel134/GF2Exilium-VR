@@ -189,7 +189,8 @@ internal sealed partial class InstallationEngine
         string folder = Paths.Transaction(root, id);
         var j = Contract.Read<Journal>(Paths.Bytes(Paths.Contained(folder, "journal.json"), 262144) ?? throw new InstallError("badState"));
         Paths.Layout(root, j.GameDirectory ?? "GF2 Game");
-        if (j.SchemaVersion != 1 || j.Product != Contract.Product || j.Root != root || j.TransactionId != id ||
+        if (j.SchemaVersion != 1 || j.Product != Contract.Product ||
+            !string.Equals(j.Root, root, StringComparison.OrdinalIgnoreCase) || j.TransactionId != id ||
             j.State is not ("prepared" or "committed" or "recovered") || j.Changes == null || j.Changes.Length is < 2 or > 129)
             throw new InstallError("badState");
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
