@@ -131,28 +131,43 @@ static int home_class_binding(const HomeClassApi *a,HomeClassScratch *s,void *im
     HCS_REQUIRE(parent);HCS_REQUIRE(class_image);HCS_REQUIRE(image_name);HCS_REQUIRE(class_name);HCS_REQUIRE(class_namespace);
     HCS_REQUIRE(value_type);HCS_REQUIRE(is_enum);HCS_REQUIRE(enum_base);
 #undef HCS_REQUIRE
-    s->busy=1;void *found[7]={0};unsigned matches[7]={0};int ok=0;
+    /* All seven roles must come from one client profile; never mix profiles. */
+    s->busy=1;void *found[HOME_CLASS_PROFILES][7]={0};
+    unsigned masks[HOME_CLASS_PROFILES]={0},ambiguous[HOME_CLASS_PROFILES]={0};int ok=0;
     for(unsigned long long i=0;i<count;++i){
         void *klass=get_class(image,i);if(!klass)goto done;
         unsigned flags=a->class_flags(klass),possible=0;
-        for(unsigned r=0;r<7;++r)if(flags==home_class_contracts[r].flags)possible|=1u<<r;
+        for(unsigned p=0;p<HOME_CLASS_PROFILES;++p)for(unsigned r=0;r<7;++r)
+            if(flags==home_class_contracts[p][r].flags)possible=1;
         if(!possible)continue;
         unsigned nf=hcs_counts(a->fields,klass,s->fields,128);if(nf>128)continue;
         unsigned nm=hcs_counts(a->methods,klass,s->methods,256);if(nm>256)continue;
         unsigned filtered=0;
-        for(unsigned r=0;r<7;++r)if((possible&(1u<<r)) && nf==home_class_contracts[r].fields && nm==home_class_contracts[r].methods)filtered|=1u<<r;
+        for(unsigned p=0;p<HOME_CLASS_PROFILES;++p)for(unsigned r=0;r<7;++r){
+            const HomeClassContract *c=&home_class_contracts[p][r];
+            if(flags==c->flags && nf==c->fields && nm==c->methods)filtered|=1u<<(p*7+r);
+        }
         if(!filtered || !hcs_describe(a,s,klass,nf,nm))continue;
-        for(unsigned r=0;r<7;++r)if(filtered&(1u<<r)){
-            if(hcs_equal(s->signature,home_class_contracts[r].signature)){
-                if(++matches[r]>1)goto done;found[r]=klass;*mask|=1u<<r;
+        for(unsigned p=0;p<HOME_CLASS_PROFILES;++p)for(unsigned r=0;r<7;++r)if(filtered&(1u<<(p*7+r))){
+            if(hcs_equal(s->signature,home_class_contracts[p][r].signature)){
+                if(masks[p]&(1u<<r))ambiguous[p]=1;
+                found[p][r]=klass;masks[p]|=1u<<r;
             }
 #ifdef GF2VR_HOME_CLASS_MISMATCH
-            else GF2VR_HOME_CLASS_MISMATCH(r,klass,s->signature,home_class_contracts[r].signature);
+            else GF2VR_HOME_CLASS_MISMATCH(r,klass,s->signature,home_class_contracts[p][r].signature);
 #endif
         }
     }
-    if(*mask!=127u)goto done;
-    for(unsigned r=0;r<7;++r)out[r]=found[r];ok=1;
+    unsigned selected=HOME_CLASS_PROFILES;
+    for(unsigned p=0;p<HOME_CLASS_PROFILES;++p){
+        /* Low bits keep the original single-profile meaning for logs. */
+        *mask|=masks[p]<<(p*8);
+        if(masks[p]!=127u || ambiguous[p])continue;
+        if(selected!=HOME_CLASS_PROFILES)goto done;
+        selected=p;
+    }
+    if(selected==HOME_CLASS_PROFILES)goto done;
+    for(unsigned r=0;r<7;++r)out[r]=found[selected][r];ok=1;
 done:
     s->busy=0;return ok;
 }

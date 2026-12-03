@@ -2,6 +2,14 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.14
+
+- Bilibili 클라이언트(리소스 4.0.5142)에서 게임의 렌더링 기능이 늦게 로드되어도 1초마다 다시 시도해 입체 화면을 연결합니다.
+- Bilibili판의 홈 화면 구조를 추가로 인식합니다. 글로벌판의 기존 인식 조건은 유지합니다.
+- Dirty의 접촉 진동 요청과 처리 결과를 진단 로그에 기록합니다. 로그 기록을 켠 경우에만 남습니다.
+
+[1.3.14](../release-notes/1.3.14.ko.md)
+
 ## 1.3.13
 
 - 일반 VR·게임 조작 이미지를 Meta Quest 3 Touch Plus 공식 원화로 교체했습니다.

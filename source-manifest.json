@@ -1,27 +1,27 @@
 {
   "schemaVersion": 2,
   "product": "GF2VR",
-  "version": "1.3.13",
+  "version": "1.3.14",
   "scope": "PAIRED_NATIVE_DESKTOP_SOURCE_AND_FOUR_LANGUAGE_PLAYER_DOCS",
   "repository": "deadpixel134/GF2Exilium-VR",
   "nativeSourceReproduction": "EXACT_PAIRED_RELEASE_REPRODUCTION",
   "nativeVariants": [
     {
-      "buildId": "GF2VR-DIRTY-1311-RELEASE001",
-      "dllSha256": "59BB43A485A8EFE6277B924D72F5FDB81B27B0D551901C1DF4F37CC728E37D3C",
+      "buildId": "GF2VR-DIRTY-1314-RELEASE001",
+      "dllSha256": "4EA31B65303B6A904D271415A6ABB4CEF2E92EEEF73959142D5F0853224AD3E3",
       "flavor": "Dirty",
-      "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
-      "nativeProofSha256": "026AC68CF2662D9B7D98D6052D92772B7323D39306B53AFE0D28DA63D5CE0C13"
+      "commonCoreSha256": "5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B",
+      "nativeProofSha256": "E381E494FB9D9742CE6C97B962A0631B7B869B7B87B16C578FC996D8668112EC"
     },
     {
-      "buildId": "GF2VR-CLEAN-1311-RELEASE001",
-      "dllSha256": "8764E8305B351130D102A2E81F85A80AC2787EE534ACE25DF7C465F16F9F5A95",
+      "buildId": "GF2VR-CLEAN-1314-RELEASE001",
+      "dllSha256": "DE307D5962CB6F37B93457F2CCE393AC12FAD878DDA2315B82F195BE6ED602C5",
       "flavor": "Clean",
-      "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
-      "nativeProofSha256": "20B245A9AF32370D0EE4FF15FD6DCF7F72DD7D6B1A8AB28BE1F1C3438C3A12F3"
+      "commonCoreSha256": "5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B",
+      "nativeProofSha256": "BC082A56AE9A16FFB04D62A792FEB1BB8E8D56A285664849EC22D44FE411A9C5"
     }
   ],
-  "commonCoreSha256": "5C2380950B35C3FCD96D3DAC178BFD8679BCFBD917D9752695A47550FEC71843",
+  "commonCoreSha256": "5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B",
   "gameAssetsIncluded": false,
   "userConfigurationIncluded": false,
   "credentialMaterialIncluded": false,
@@ -259,7 +259,7 @@
     {
       "path": "desktop-source/vrmod/src/GF2VR.Configurator/runtime-contract.json",
       "bytes": 687,
-      "sha256": "10FE861E5750A305925F7A31F6BD371E2ED3611A00CA96D8810AC78B2F80EF46"
+      "sha256": "95802A0AEF0F32475931A88E978E42EF5E5E24A693E3032F04CDDCBD9FAD3138"
     },
     {
       "path": "desktop-source/vrmod/src/GF2VR.Installer/BootstrapContractChecks.cs",
@@ -479,7 +479,7 @@
     {
       "path": "desktop-source/vrmod/src/GF2VR.Installer/VariantProfiles.generated.cs",
       "bytes": 839,
-      "sha256": "04EDECA6DD4BC577FD3B8CB103F74D0AD6CD9E5D3CF02E8A951CACAF738ACEF8"
+      "sha256": "FA547D8C3A907994EFF1FDB0069F7BDA1A02FDE9D996C996F761D6A114B2DF9E"
     },
     {
       "path": "desktop-source/vrmod/src/desktop-shared/dirty/ContactConfig.cs",
@@ -603,8 +603,8 @@
     },
     {
       "path": "docs/en/RELEASE_NOTES.md",
-      "bytes": 14085,
-      "sha256": "3603A49A334DD8FF77B86D33149906744721904657953478095E9EE0E80F0967"
+      "bytes": 14513,
+      "sha256": "0D6613A218FC152A3829D048F5B474906A4F17EE98B76052ED1ACEDF135CDD2E"
     },
     {
       "path": "docs/en/RELEASE_READINESS.md",
@@ -743,8 +743,8 @@
     },
     {
       "path": "docs/ja/RELEASE_NOTES.md",
-      "bytes": 16661,
-      "sha256": "B4357DD5E489DD0E46833B9D6A0392AF2E0F3AECBA8E58BAAF677965F6C9613B"
+      "bytes": 17155,
+      "sha256": "054F0DAE38AA2706339DFC5A03BCEED3E88A473396881E452F70EF2F0988711A"
     },
     {
       "path": "docs/ja/RELEASE_READINESS.md",
@@ -803,8 +803,8 @@
     },
     {
       "path": "docs/ko/RELEASE_NOTES.md",
-      "bytes": 16304,
-      "sha256": "4D237C44EDD1C6184E0A9665AF3AD3178E52C160D49855E72ED467D007F45BC6"
+      "bytes": 16781,
+      "sha256": "2FF68266EBAD9716CB447D35299A3B6353028884329ADBDAB52116E360B40980"
     },
     {
       "path": "docs/ko/RELEASE_READINESS.md",
@@ -982,6 +982,26 @@
       "sha256": "CC2355AA544DBFCB573E307AEC2B3554EA84E83B2F3FB6C6A2CCD16C2537ECBB"
     },
     {
+      "path": "docs/release-notes/1.3.14.en.md",
+      "bytes": 1073,
+      "sha256": "2CB15366C9029B2918C89FB34A610F66D695349275A8D8ED6735B7C24689AC1D"
+    },
+    {
+      "path": "docs/release-notes/1.3.14.ja.md",
+      "bytes": 1291,
+      "sha256": "F852B237B40762D9054B4E3893D8F8C218A7EA818DA29067B364898D5CA5341C"
+    },
+    {
+      "path": "docs/release-notes/1.3.14.ko.md",
+      "bytes": 1208,
+      "sha256": "FAA597FBDAA3764EB571AAF1638EE2CCA39B93DF1E241F3B9021FD333C35774A"
+    },
+    {
+      "path": "docs/release-notes/1.3.14.zh-CN.md",
+      "bytes": 954,
+      "sha256": "04D20B429E5EDE132568FC6171918C6BD3728CC6694A0410A0C2787E6EE0D2F2"
+    },
+    {
       "path": "docs/release-notes/1.3.3.en.md",
       "bytes": 2995,
       "sha256": "0ED893016970C3B9DE0711375B5550D41AE9CBD63AB7B4B2D55546B1932F936F"
@@ -1153,8 +1173,8 @@
     },
     {
       "path": "docs/zh-CN/RELEASE_NOTES.md",
-      "bytes": 12680,
-      "sha256": "4C463F40C2BB2FDA0AE8F72C246EE6BC4B3FCCB1D2AB6306FBC53CBF13EC126C"
+      "bytes": 13059,
+      "sha256": "9FFE17DA2215C131AADBD049615C01E685453B60F6B341C00C48749975B34A68"
     },
     {
       "path": "docs/zh-CN/RELEASE_READINESS.md",
@@ -2409,12 +2429,12 @@
     {
       "path": "native-source/variants/Clean/native-build.json",
       "bytes": 7627,
-      "sha256": "C3BEF28734E7C6DFD94C9DD46228D69B15190FF4AFFB3D8B561EAFAC237CF3FC"
+      "sha256": "ED65748205E53B1391E573EF3150259F6B023FA4625BA1F6BA9F3ED0A4B24CB1"
     },
     {
       "path": "native-source/variants/Clean/overlay/build-config/probe_config.h",
       "bytes": 801,
-      "sha256": "E633ECD9013B63A49605C75BA4BA8D0DC200803CE21175B537AA090C92A1A7E8"
+      "sha256": "81521AC15CCB465D8FE8E79D6B9CD902641018AAC156BC8CCFF48F0C28C7F8BB"
     },
     {
       "path": "native-source/variants/Clean/overlay/src/stereo/gf2_touch_bridge_package.h",
@@ -2434,12 +2454,12 @@
     {
       "path": "native-source/variants/Dirty/native-build.json",
       "bytes": 7681,
-      "sha256": "0A1010E966EB158DFF3EF927401ED3AE3F6968F75588879AF2FAC8D3F68641CE"
+      "sha256": "E1B4CFD837D476A218930AEAF253457D47EDBCACD230E61513108BFD2111BE21"
     },
     {
       "path": "native-source/variants/Dirty/overlay/build-config/probe_config.h",
       "bytes": 801,
-      "sha256": "6E392C39B418E0268C28E1D625AD1A3F313828D4B451A8DA19BA55A6DCEE9E83"
+      "sha256": "2FE34B4E82C74742001C5ADD8BAA9E60F07F5C0A29332E23BC8EEDCC0A443B2C"
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/contact_haptic_config.h",
@@ -2448,8 +2468,8 @@
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/contact_haptics.h",
-      "bytes": 6945,
-      "sha256": "92EE624BCA12560BE97DA002DE6DD463CACA588C3F7B61998E2BBD5F504E802D"
+      "bytes": 8376,
+      "sha256": "CDE1A47705E8F8DCB54F070048F83E12CB066A0049960F285A65D1263E3D1DE9"
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/gf2_touch_bridge_package.h",
@@ -2818,8 +2838,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/contact_haptics.h",
-      "bytes": 6945,
-      "sha256": "92EE624BCA12560BE97DA002DE6DD463CACA588C3F7B61998E2BBD5F504E802D"
+      "bytes": 8376,
+      "sha256": "CDE1A47705E8F8DCB54F070048F83E12CB066A0049960F285A65D1263E3D1DE9"
     },
     {
       "path": "native-source/variants/common/src/stereo/controller_actions.h",
@@ -3063,13 +3083,13 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/home_class_binding.h",
-      "bytes": 8275,
-      "sha256": "FD880588187C66605AA2029F0E4E303FF9C04EE89AD4839777E320E1B12DFD63"
+      "bytes": 9024,
+      "sha256": "A6759BDA5E8A7FD369A41D472858646CF47B62CFAF237C1118DC44B7B00BB8CF"
     },
     {
       "path": "native-source/variants/common/src/stereo/home_class_contract.generated.h",
-      "bytes": 10182,
-      "sha256": "9C08998D75765DCFEE40120B5F654EBC13DA6ABEDF852A84A5A9E9997B67A843"
+      "bytes": 20697,
+      "sha256": "93BE8CA0ADC7D17CED427241EB97CDFF8ECAA592F4C73408F0A1D4375094A965"
     },
     {
       "path": "native-source/variants/common/src/stereo/home_class_runtime.h",
@@ -3428,8 +3448,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/render_pipeline_integration.c",
-      "bytes": 235762,
-      "sha256": "836DD8AE44BCDB19582D9D34693D7417B46D719294D01029BCCF6819D6D53A1A"
+      "bytes": 236143,
+      "sha256": "AD4E4EE25ABE623E6FA57112C53E82369716F8F35AE2D1FD678136C850CE4B16"
     },
     {
       "path": "native-source/variants/common/src/stereo/render_scale_config.h",
@@ -3523,8 +3543,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/stereo_hooks.h",
-      "bytes": 6855,
-      "sha256": "1F4C3EE58748ABA6E4DA16FAA6DBF37C730EA008A2CD0953CD1CE68F60DE581F"
+      "bytes": 8079,
+      "sha256": "BAA0F88D9F1AF6BA00A436A766833ABA7B4A282FAAC836F1D85F0B6D817E8E36"
     },
     {
       "path": "native-source/variants/common/src/stereo/test_activity_ui_dead_retire.c",
@@ -3558,8 +3578,8 @@
     },
     {
       "path": "native-source/variants/common/src/stereo/touch_p3_runtime.h",
-      "bytes": 48284,
-      "sha256": "A4B2746DAD9C44A135A620551A30882464AFF5046EE2FB5D0351B096772483C0"
+      "bytes": 48512,
+      "sha256": "60CA3114AAABAA682CE427ADB2CA7667E9DF799A029D0EB7E2F01918F3CD5833"
     },
     {
       "path": "native-source/variants/common/src/stereo/transition_hold.h",
@@ -4147,6 +4167,26 @@
       "sha256": "44B6FE93B5D773049372708D4FCA8936519C3D0C434804F3B17E4BB2B2FB3151"
     },
     {
+      "path": "release/1.3.14-clean-package-manifest.json",
+      "bytes": 4577,
+      "sha256": "FA6B9D7E36261A4345D3503C97D1FE5457B6C1840549E5128E1C559DC3653C0B"
+    },
+    {
+      "path": "release/1.3.14-common-source-manifest.txt",
+      "bytes": 26905,
+      "sha256": "5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B"
+    },
+    {
+      "path": "release/1.3.14-dirty-package-manifest.json",
+      "bytes": 4577,
+      "sha256": "3AC4A1801D027F3383A11CB410F26830574EDC66D5DD9B5EC0C89F6CAD9DEDF4"
+    },
+    {
+      "path": "release/1.3.14-native-metadata.json",
+      "bytes": 622,
+      "sha256": "29DC66AA69918C56EC59984E9286FAF3F71B58041015B3B37DC0917D3B42A7F4"
+    },
+    {
       "path": "release/1.3.3-Clean-native-proof.json",
       "bytes": 1968,
       "sha256": "BC9917E71B2371124425C905F758C604B37E951C03C9CDF7C6C495E9B7FC2547"
@@ -4374,12 +4414,12 @@
     {
       "path": "release/GF2VR-Clean-update.json",
       "bytes": 1170,
-      "sha256": "44ACEB72433F6B86DC366D87FC37AFC21005516EC34C327C457504D45DC2758A"
+      "sha256": "9A52C1D21A149E21B9C5BAB4E3100BFF99853EC5DAA1DFE75BAF69A2F2489C55"
     },
     {
       "path": "release/GF2VR-Dirty-update.json",
       "bytes": 1170,
-      "sha256": "F19C8242D91D7A0666C7EC5BDA4C201282A062D94806D6ED34FF4ED4D6A3C620"
+      "sha256": "4E6849FAF372998FBED3C1A54D14E486FD36A6C5477AF98776967CFC95BB3D0B"
     },
     {
       "path": "release/GF2VR-update.json",
@@ -4526,19 +4566,10 @@
     "languageNavigationPlacement": "First line of every root README, as a level-2 heading for larger text, above the title and creator/community/support block"
   },
   "currentNativeSourceIdentity": {
-    "algorithm": "SHA256 sorted path NUL SHA256 LF rows, excluding variant bridge overlay",
-    "commonCoreSha256": "8E7A3F014A5B1E7B13FCDBDB3A0ACE2051D408EAA8983DD6E7A23AC6E7306109",
-    "manifest": "release/1.3.10-core-source-manifest.txt",
+    "algorithm": "GF2VR-COMMON-SOURCE-MANIFEST-V1",
+    "commonCoreSha256": "5D2F4913E895B7976031CC969CBC022BC9CF27DA4D8EDCCC911D5ACDEF95FE3B",
+    "manifest": "release/1.3.14-common-source-manifest.txt",
     "nativeBytesUnchanged": false,
-    "runtimeAcceptance": "SURFACE004_CONTACT_USER_CONFIRMED_PLATFORM_UNSPECIFIED; WORLDGRIP_DEFAULT_ONLY_DELTA_AUTOMATED; CLEAN_OFFLINE_ONLY"
-  },
-  "documentationOnlyRelease": {
-    "binaryBaseVersion": "1.3.12",
-    "nativeBaseVersion": "1.3.11",
-    "nativeAndDesktopBytesUnchanged": true,
-    "nativeReuseRecord": "release/1.3.13-native-reuse.json",
-    "binaryReuseRecord": "release/1.3.13-binary-reuse.json",
-    "artSourceRecord": "docs/images/controller-art-source.json",
-    "scope": "Official controller art, localized controls guides and text layout; no runtime behavior changes or new HMD acceptance."
+    "runtimeAcceptance": "BILIBILI_BETA1_STEREO_OUTPUT_LOG_CONFIRMED; HOME_PROFILE_AND_HAPTIC_LOG_OFFLINE_ONLY; 1.3.14_HMD_NOT_TESTED"
   }
 }

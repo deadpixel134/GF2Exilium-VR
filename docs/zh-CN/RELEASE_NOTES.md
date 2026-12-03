@@ -2,6 +2,14 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.14
+
+- 在Bilibili客户端（资源4.0.5142）中，即使游戏渲染功能加载较晚，也会每秒重试一次以连接立体画面。
+- 新增识别Bilibili版主界面结构，并保留国际版原有的识别条件。
+- 在诊断日志中记录Dirty接触振动的请求及处理结果，仅在启用日志时记录。
+
+[1.3.14](../release-notes/1.3.14.zh-CN.md)
+
 ## 1.3.13
 
 - 将普通VR和游戏输入图替换为Meta Quest 3 Touch Plus官方原画。

@@ -6,7 +6,37 @@ int WINAPI MH_Initialize(void);
 int WINAPI MH_CreateHook(void *,void *,void **);
 int WINAPI MH_EnableHook(void *);
 int WINAPI MH_DisableHook(void *);
-typedef struct {unsigned attempted,ready,created[2],rollback_pending;void *targets[2];} StereoHooks;
+typedef enum {
+    STEREO_BIND_UNCHECKED,
+    STEREO_BIND_WAITING_FOR_URP,
+    STEREO_BIND_API_UNAVAILABLE,
+    STEREO_BIND_RENDER_METHOD_MISSING,
+    STEREO_BIND_RENDER_CODE_UNREADABLE,
+    STEREO_BIND_TARGET_REJECTED,
+    STEREO_BIND_READY
+} StereoHookBinding;
+typedef struct {
+    unsigned attempted,ready,created[2],rollback_pending;
+    void *targets[2];
+    U64 binding_retry_after;
+    StereoHookBinding binding;
+} StereoHooks;
+
+static int stereo_hook_binding_due(const StereoHooks *h,U64 now) {
+    return !h->attempted && now>=h->binding_retry_after;
+}
+
+static int stereo_hook_binding_wait(StereoHooks *h,StereoHookBinding binding,U64 now) {
+    if(h->binding!=binding) {
+        h->binding=binding;
+        event("stereo_binding_state",binding,GetCurrentThreadId());
+    }
+    if(binding!=STEREO_BIND_WAITING_FOR_URP)return 0;
+    /* The login scene can use a different renderer before URP is loaded.
+       Keep the flat panel active and limit assembly enumeration to once per second. */
+    h->binding_retry_after=now+1000;
+    return 1;
+}
 /* Never remove/free a published trampoline: a suspended caller may still use
    it. The bootstrap module is process-pinned. Failed startup leaves forwarding
    adapters inert and preserves the original root slot's forwarding contract. */
@@ -75,19 +105,24 @@ static U64 stereo_target_image_size(void *base) {
 }
 /* Owner tick only, after root observer binding/install. Metadata-selected code
    and the engine-resolved submit thunk must both satisfy the recorded contract. */
-static void *stereo_hooks_method(void **render,void **submit) {
+static void *stereo_hooks_method(void **render,void **submit,StereoHookBinding *binding) {
     static unsigned reported;
-    if(!render || !submit)return 0;
     *render=0;*submit=0;
+    *binding=STEREO_BIND_API_UNAVAILABLE;
     HINSTANCE game=GetModuleHandleW(L"GameAssembly.dll");if(!game || !unity) return 0;
     unsigned char (*generic)(void *)=(void *)il2cpp_export(game,"il2cpp_method_is_generic");
     void *(*resolve)(const char *)=(void *)il2cpp_export(game,"il2cpp_resolve_icall");
+    if(!generic || !resolve)return 0;
     void *klass=render_class("Unity.RenderPipelines.Universal.Runtime.dll","UnityEngine.Rendering.Universal","UniversalRenderPipeline");
+    *binding=STEREO_BIND_WAITING_FOR_URP;
+    if(!klass)return 0;
     const char *params[]={"UnityEngine.Rendering.ScriptableRenderContext","UnityEngine.Camera[]"};
-    if(!klass || !generic || !resolve) return 0;
     void *method=eye_binding_method_args(klass,"Render",2,params,"System.Void",0,generic);
+    *binding=STEREO_BIND_RENDER_METHOD_MISSING;
+    if(!method)return 0;
     U64 code=0;
-    if(!method || !stereo_target_read(0,method,&code,8))return 0;
+    *binding=STEREO_BIND_RENDER_CODE_UNREADABLE;
+    if(!stereo_target_read(0,method,&code,8))return 0;
     void *r=(void *)code,*s=resolve("UnityEngine.Rendering.ScriptableRenderContext::Submit_Internal_Injected");
     StereoTargetHost host={game,unity,stereo_target_image_size(game),stereo_target_image_size(unity),stereo_target_read,0};
     unsigned char actual[32];int reason=stereo_hook_targets_check(&host,r,s,actual);
@@ -107,7 +142,9 @@ static void *stereo_hooks_method(void **render,void **submit) {
             event(names[reason],reason,GetCurrentThreadId());
         }
     }
+    *binding=STEREO_BIND_TARGET_REJECTED;
     if(reason)return 0;
+    *binding=STEREO_BIND_READY;
     *render=r;*submit=s;
     return method;
 }

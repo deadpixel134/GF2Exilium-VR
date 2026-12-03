@@ -4491,9 +4491,20 @@ static void stereo_local_tick(U64 n) {
         render_main_tick(n);
         if(render_installed && !stereo_hooks.attempted &&
            GetCurrentThreadId()==__atomic_load_n(&first_tid,__ATOMIC_ACQUIRE)) {
-            DWORD saved=GetLastError();void *target=0,*submit=0;
-            void *method=stereo_hooks_method(&target,&submit);
+            DWORD saved=GetLastError();
+            U64 now=GetTickCount64();
+            if(!stereo_hook_binding_due(&stereo_hooks,now)) {
+                SetLastError(saved);
+                return;
+            }
+            void *target=0,*submit=0;
+            StereoHookBinding binding;
+            void *method=stereo_hooks_method(&target,&submit,&binding);
             stereo_pipeline.owner_thread=GetCurrentThreadId();
+            if(stereo_hook_binding_wait(&stereo_hooks,binding,now)) {
+                SetLastError(saved);
+                return;
+            }
             if(method && stereo_hooks_install(&stereo_hooks,target,submit,stereo_render_forward,stereo_submit_forward,
                 (void **)&stereo_render_original,(void **)&stereo_submit_original)) {
                 stereo_start.method=method;
