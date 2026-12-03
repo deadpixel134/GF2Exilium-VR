@@ -2,6 +2,14 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.15
+
+- Fixed update notices not appearing when a new version was available. As releases were added, the update list had grown past the program's size limit.
+- A failure to read the update list is no longer described as a damaged ZIP.
+- A slow server response is now reported as a connection failure instead of staying on “Checking”.
+
+[1.3.15](../release-notes/1.3.15.en.md)
+
 ## 1.3.14
 
 - On the Bilibili client (resources 4.0.5142), stereo now connects by retrying once per second when the game loads its rendering code late.

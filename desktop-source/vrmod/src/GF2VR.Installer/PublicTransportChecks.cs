@@ -30,7 +30,7 @@ internal static class PublicTransportChecks
         {
             string url=request.RequestUri!.AbsoluteUri;
             if(mode=="http-error")return new(HttpStatusCode.Forbidden);
-            if(url.EndsWith("releases?per_page=20",StringComparison.Ordinal))return new(HttpStatusCode.OK){Content=new StringContent("[]")};
+            if(url==UpdatePolicy.CatalogUrl)return new(HttpStatusCode.OK){Content=new StringContent(mode=="catalog-grown"?new string(' ',1024*1024)+"[]":mode=="catalog-huge"?new string(' ',UpdatePolicy.MaxCatalog)+"[]":"[]")};
             if(url==api){var json=new JsonObject{["id"]=123,["name"]=asset.Name,["size"]=asset.Bytes,["state"]="uploaded",["url"]=api,["digest"]="sha256:"+(mode=="digest"?new string('0',64):asset.Hash),["browser_download_url"]=mode=="foreign-url"?"https://example.invalid/file":download};return new(HttpStatusCode.OK){Content=new StringContent(json.ToJsonString())};}
             if(url==download){var response=new HttpResponseMessage(HttpStatusCode.Found);response.Headers.Location=new Uri(mode=="foreign-redirect"?"https://example.invalid/secret":"https://release-assets.githubusercontent.com/fixture");return response;}
             if(url=="https://release-assets.githubusercontent.com/fixture")return new(HttpStatusCode.OK){Content=new ByteArrayContent(mode=="payload"?Encoding.UTF8.GetBytes("wrong"):mode=="large"?new byte[4096]:data)};
@@ -40,7 +40,9 @@ internal static class PublicTransportChecks
         Check(client.Available,"no CLI/account prerequisite");
         Check(Encoding.UTF8.GetString(await client.Releases(default))=="[]","public catalog");
         Check((await client.Metadata(asset,default)).SequenceEqual(data),"metadata redirect and SHA256");
-        Check(handler.Calls==4,"only pinned API/download/storage routes");
+        mode="catalog-grown";Check((await client.Releases(default)).Length==1024*1024+2,"grown list accepted");
+        mode="catalog-huge";await Reject(async()=>{await client.Releases(default);},"unbounded list");mode="normal";
+        Check(handler.Calls==6,"only pinned API/download/storage routes");
         foreach(string invalid in new[]{"digest","foreign-url","foreign-redirect","payload","large","http-error"}){
             mode=invalid;await Reject(async()=>{await client.Metadata(asset,default);},invalid);
         }
@@ -51,7 +53,9 @@ internal static class PublicTransportChecks
     {
         var client=new GithubOwnerClient();var catalog=await client.Releases(default);
         var release=UpdatePolicy.Select(catalog,"1.1.4","Dirty")??throw new InstallError("updateInvalid");
+        if(UpdatePolicy.DiscoverVersion(catalog,"1.1.4")!=release.Version||string.IsNullOrWhiteSpace(UpdatePolicy.ReleaseBody(catalog,release.Version)))throw new InstallError("updateInvalid");
+        if(catalog.Length>UpdatePolicy.MaxCatalog/2)throw new InvalidDataException("Public release list is approaching its limit");
         var bytes=await client.Metadata(release.Descriptor,default);var descriptor=UpdatePolicy.Descriptor(bytes,release);
-        File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory,"public-source-validation.json"),Contract.Encode(new{passed=true,anonymousHttps=true,noCliOrLogin=true,repository=UpdatePolicy.Repository,release.Version,release.Id,descriptorHash=Paths.Hash(bytes),descriptor.BuildFlavor,credentialsRead=false,installationWrites=0}));return 0;
+        File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory,"public-source-validation.json"),Contract.Encode(new{passed=true,anonymousHttps=true,noCliOrLogin=true,repository=UpdatePolicy.Repository,catalogBytes=catalog.Length,release.Version,release.Id,descriptorHash=Paths.Hash(bytes),descriptor.BuildFlavor,credentialsRead=false,installationWrites=0}));return 0;
     }
 }

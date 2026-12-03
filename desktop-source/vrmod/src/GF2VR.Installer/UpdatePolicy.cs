@@ -26,6 +26,11 @@ internal static class UpdatePolicy
     internal const string Api = "repos/" + Repository + "/";
     internal const string DescriptorName = "GF2VR-update.json";
     internal static readonly string[] HelperFiles = ["GF2VR.Installer.exe", "GF2VR.Installer.dll", "GF2VR.Installer.deps.json", "GF2VR.Installer.runtimeconfig.json"];
+    // GitHub repeats release notes and uploader details for every listed release, so the
+    // list outgrew 256 KiB. Bound it separately from descriptor/state files.
+    internal const int CatalogPage = 10;
+    internal const int MaxCatalog = 2 * 1024 * 1024;
+    internal static readonly string CatalogUrl = "https://api.github.com/" + Api + "releases?per_page=" + CatalogPage;
     internal const long MaxArchive = 256L * 1024 * 1024;
     internal static Version VersionOf(string text)
     {
@@ -40,7 +45,7 @@ internal static class UpdatePolicy
     // Missing/ambiguous notes never alter update eligibility or payload verification.
     internal static string? ReleaseBody(byte[] json, string version)
     {
-        if (json.Length > 262144) return null;
+        if (json.Length > MaxCatalog) return null;
         using var doc = JsonDocument.Parse(json);
         var matches = doc.RootElement.EnumerateArray().Where(r =>
             !r.GetProperty("draft").GetBoolean() && !r.GetProperty("prerelease").GetBoolean() &&
@@ -54,7 +59,7 @@ internal static class UpdatePolicy
     // through the unchanged strict asset/descriptor policy in Select/Descriptor.
     internal static string? DiscoverVersion(byte[] json, string installedVersion)
     {
-        if (json.Length > 262144) throw new InstallError("updateInvalid");
+        if (json.Length > MaxCatalog) throw new InstallError("updateInvalid");
         using var doc = JsonDocument.Parse(json); Contract.Duplicates(doc.RootElement);
         if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() > 20) throw new InstallError("updateInvalid");
         Version current = VersionOf(installedVersion); Version? newest = null;
@@ -70,7 +75,7 @@ internal static class UpdatePolicy
     }
     internal static ReleaseCandidate? Select(byte[] json, string installedVersion, string? flavor = null)
     {
-        if (json.Length > 262144) throw new InstallError("updateInvalid");
+        if (json.Length > MaxCatalog) throw new InstallError("updateInvalid");
         using var doc = JsonDocument.Parse(json); Contract.Duplicates(doc.RootElement);
         if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() > 20) throw new InstallError("updateInvalid");
         Version current = VersionOf(installedVersion); var newer = new List<(JsonElement Release, Version Version)>();

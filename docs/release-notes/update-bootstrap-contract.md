@@ -25,3 +25,8 @@ This is the minimum stable envelope for updates starting with 1.2.2. The incomin
 - The first client forwards the verified packageManifestSha256 claim. The incoming helper validates its actual manifest, runtime contract and payload using its own policy. Internal package evolution must not change this envelope or the four-file self-sufficiency requirement.
 
 A change to this contract requires a separately approved client/protocol migration and old-client compatibility evidence. Adding files or weakening payload validation does not make older clients compatible. Run the envelope regression tests and isolated four-file helper execution for every release.
+
+## 공개 목록 크기 / Public list size
+
+- 1.3.14 이하 클라이언트는 `releases?per_page=20` 응답이 262,144바이트를 넘으면 업데이트를 찾지 못합니다. 1.3.15부터는 `per_page=10`, 2 MiB까지 허용합니다. 이전 클라이언트를 위해 옛 릴리즈 설명은 짧게 유지하고 원문은 `archive/`에 보존합니다. 릴리즈를 공개한 뒤 실제 목록 크기와 `--check-public-update-source`를 확인합니다.
+- Clients up to 1.3.14 cannot find updates when the `releases?per_page=20` response exceeds 262,144 bytes. From 1.3.15, clients use `per_page=10` and accept up to 2 MiB. For older clients, keep old release bodies short and preserve the originals in `archive/`. After publishing, check the real list size and run `--check-public-update-source`.

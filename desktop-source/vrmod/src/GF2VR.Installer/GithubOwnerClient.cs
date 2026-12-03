@@ -16,8 +16,8 @@ internal sealed class GithubOwnerClient
     internal async Task<byte[]> Releases(CancellationToken token)
     {
         using var output = new MemoryStream();
-        await Request(new Uri("https://api.github.com/" + UpdatePolicy.Api + "releases?per_page=20"), false,
-            output, 262144, TimeSpan.FromSeconds(12), token);
+        await Request(new Uri(UpdatePolicy.CatalogUrl), false,
+            output, UpdatePolicy.MaxCatalog, TimeSpan.FromSeconds(12), token);
         return output.ToArray();
     }
     internal async Task<byte[]> Metadata(ReleaseAsset asset, CancellationToken token)

@@ -165,7 +165,7 @@ internal static class StartupHook
             lock (requests) requests.Add(url);
             Write("transport-progress.json", new { url, consent, archives, requests });
             string file; string prefix = "https://api.github.com/repos/deadpixel134/GF2Exilium-VR/";
-            if (url == prefix + "releases?per_page=20") file = Get("catalog");
+            if (url == prefix + "releases?per_page=10") file = Get("catalog");
             else if (url == prefix + "releases/assets/102") file = Get("descriptorAsset");
             else if (url == prefix + "releases/assets/103") file = Get("archiveAsset");
             else if (url == Get("descriptorUrl")) file = Get("descriptor");

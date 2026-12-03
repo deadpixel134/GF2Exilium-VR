@@ -100,7 +100,7 @@ internal static class StartupHook
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r,CancellationToken token)
         {
-            requests++;Require(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/deadpixel134/GF2Exilium-VR/releases?per_page=20","No archive/metadata download for unsupported release");
+            requests++;Require(r.RequestUri!.AbsoluteUri=="https://api.github.com/repos/deadpixel134/GF2Exilium-VR/releases?per_page=10","No archive/metadata download for unsupported release");
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent("[{\"id\":101,\"tag_name\":\"v1.2.3\",\"draft\":false,\"prerelease\":false,\"published_at\":\"2026-10-25T00:00:00Z\",\"assets\":[]}]",Encoding.UTF8,"application/json"),RequestMessage=r});
         }
     }

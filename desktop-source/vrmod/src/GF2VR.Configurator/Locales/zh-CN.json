@@ -92,6 +92,7 @@
   "updateQuestion": "更新到 {0}？请关闭游戏。设置程序将退出以替换文件，然后重新打开。",
   "updateDownloading": "正在下载并验证更新",
   "updateFailed": "更新检查或准备失败，现有安装和设置已保留。",
+  "updateCatalog": "无法读取公开更新列表。已安装的文件不受影响。请稍后重试，或在GitHub发布页面查看新版本。",
   "updateInvalid": "无法验证更新 ZIP／descriptor 的版本或完整性，未开始安装。请重新下载官方对应 Clean 或 Dirty 完整 ZIP，使用其中的安装器检查。",
   "updateParent": "设置程序未退出，已取消更新。",
   "updateAvailableVersion": "可用版本 {0}，确认后可更新。",
