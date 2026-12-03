@@ -169,7 +169,8 @@ static int live_settings_main_values(const LiveSettingsDocuments *docs,const Liv
     if(v->logging){static unsigned short path[1024];unsigned n=gf2vr_path_length(gf2vr_paths.root);
         if(gf2vr_path_join(path,gf2vr_paths.root,n,L"vrmod\\logs"))CreateDirectoryW(path,0);
         if(gf2vr_path_join(path,gf2vr_paths.root,n,L"vrmod\\logs\\bootstrap"))CreateDirectoryW(path,0);}
-    __atomic_store_n(&gf2vr_runtime_logging_enabled,v->logging,__ATOMIC_RELEASE);return 1;
+    __atomic_store_n(&gf2vr_runtime_logging_enabled,v->logging,__ATOMIC_RELEASE);
+    if(v->logging)event_log_initialize();return 1;
 }
 static int live_settings_apply_values(const LiveSettingsDocuments *docs,const LiveSettingsValues *v,unsigned rollback){
     if(render_guard||stereo_pipeline.render.active||stereo_start.busy)return -1;

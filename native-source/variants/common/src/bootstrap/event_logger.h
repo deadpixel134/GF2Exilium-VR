@@ -141,7 +141,7 @@ static void event_log_summary_due(unsigned final) {
         GetCurrentThreadId(),GetCurrentProcessId(),GetTickCount64(),__atomic_load_n(&first_tid,__ATOMIC_ACQUIRE),(U64)unity);
     (void)event_log_enqueue_owned(line,n,0,final);
 }
-static void event_log_summary(void) {event_log_summary_due(0);}
+static void event_log_summary(void) {if(GF2VR_LOGGING_ALLOWED())event_log_summary_due(0);}
 /* Sole worker on orderly closing, or detach AFTER all other threads exited.
    Final summaries bypass only the closing enqueue gate, never IO ownership. */
 static void event_log_finish(void) {
@@ -171,7 +171,8 @@ static void WINAPI event_log_worker(void *instance,void *context) {
     event_log_finish();
 }
 static void event_log_initialize(void) {
-    if(!GF2VR_LOGGING_ALLOWED())return;
+    /* Startup worker, or the main thread when logging is first enabled live. */
+    if(event_logger.ready||!GF2VR_LOGGING_ALLOWED())return;
     DWORD saved=GetLastError();
     event_logger.storage=VirtualAlloc(0,sizeof(EventLogStorage),0x3000u,4u);
     if(!event_logger.storage){SetLastError(saved);return;}

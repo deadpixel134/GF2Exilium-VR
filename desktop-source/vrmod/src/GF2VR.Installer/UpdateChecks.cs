@@ -135,6 +135,32 @@ internal static class UpdateChecks
         Check(File.ReadAllBytes(performance).SequenceEqual(performanceBytes), "opaque performance settings survive staged update");
         var undo=engine.Remove(root,engine.ReceiptHash(root));Check(undo.RestoredPrevious && UpdateStaging.ManagedVersion(root)==previousVersion,"updater transaction rollback to previous");
         Check(File.ReadAllBytes(performance).SequenceEqual(performanceBytes), "opaque performance settings survive updater rollback");
+        string differentCase=string.Concat(root.Select(c=>char.IsUpper(c)?char.ToLowerInvariant(c):char.ToUpperInvariant(c)));
+        Check(engine.HasPreviousVersion(differentCase)==engine.HasPreviousVersion(root),"same folder with different letter case");
+        string transaction=Contract.Read<InstallationEngine.UpdateResult>(File.ReadAllBytes(Paths.Contained(folder,"update-result.json"))).TransactionId;
+        Check(!InstallationEngine.HasUnfinishedPostprocessing(differentCase,transaction),"postprocess record with different letter case");
+        string cleanup=Path.Combine(fixture,"cleanup");
+        string Stage(params string[] names)
+        {
+            string stage=Path.Combine(cleanup,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(Path.Combine(stage,"package"));
+            File.WriteAllText(Path.Combine(stage,"package","GF2VR.Installer.exe"),"INERT");
+            foreach(string name in names)File.Copy(Path.Combine(folder,name),Path.Combine(stage,name));
+            return stage;
+        }
+        string finished=Stage("handoff.json","release-descriptor.json","update-result.json"),failed=Stage("handoff.json","release-descriptor.json"),
+            recent=Stage(),abandoned=Stage(),unknown=Stage("handoff.json","update-result.json"),busy=Stage("handoff.json","update-result.json"),named=Path.Combine(cleanup,"user-folder");
+        File.WriteAllText(Path.Combine(unknown,"my-notes.txt"),"KEEP");Directory.CreateDirectory(named);
+        string postFile=Path.Combine(root,"vrmod/installer/transactions",transaction,"postprocess.json");byte[] post=File.ReadAllBytes(postFile);
+        foreach(string entry in Directory.GetFileSystemEntries(abandoned))Directory.SetLastWriteTimeUtc(entry,DateTime.UtcNow.AddDays(-8));
+        Directory.SetLastWriteTimeUtc(abandoned,DateTime.UtcNow.AddDays(-8));
+        File.WriteAllText(postFile,Encoding.UTF8.GetString(post).Replace("\"pendingSteps\": []","\"pendingSteps\": [\"updateResult\"]"));
+        Check(!File.ReadAllBytes(postFile).SequenceEqual(post)&&UpdateStageCleanup.Run(cleanup)==1&&Directory.Exists(finished)&&!Directory.Exists(abandoned),"unfinished follow-up keeps its stage; abandoned download removed");
+        File.WriteAllBytes(postFile,post);
+        using(new FileStream(Path.Combine(busy,"package","GF2VR.Installer.exe"),FileMode.Open,FileAccess.Read,FileShare.Read))
+            Check(UpdateStageCleanup.Run(cleanup)==1&&!Directory.Exists(finished)&&File.Exists(Path.Combine(busy,"package","GF2VR.Installer.exe")),"finished stage removed; stage in use kept whole");
+        Check(UpdateStageCleanup.Run(cleanup)==1&&!Directory.Exists(busy),"released stage removed later");
+        Check(Directory.Exists(failed)&&Directory.Exists(recent)&&File.Exists(Path.Combine(unknown,"my-notes.txt"))&&Directory.Exists(named)&&UpdateStageCleanup.Run(cleanup)==0,"failed, recent and unrecognized folders kept");
+        Check(UpdateStageCleanup.Run(Path.Combine(fixture,"no-such-folder"))==0,"missing folder is nonfatal");
         File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory,"update-validation.json"),Contract.Encode(new {passed=true,checks,fixture,previousVersion,candidateVersion,candidateBuild=candidateManifest.Native!.BuildId,actualHelperProcesses=4,productionEngineUsed=true,gameLaunches=0,nativeDllsLoaded=0,userSettingsPreserved=true}));
         return 0;
     }

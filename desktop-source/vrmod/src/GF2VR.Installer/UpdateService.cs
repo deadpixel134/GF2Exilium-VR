@@ -14,6 +14,7 @@ internal sealed class UpdateService
         Receipt? receipt = null; InstallError? initial = null;
         try { receipt = new InstallationEngine().Inspect(root); }
         catch (InstallError e) { initial = e; }
+        catch (Exception) { initial = new InstallError("fileError"); } // An unreadable receipt is not a release-list failure.
         string version = receipt?.Version ?? System.Reflection.Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
         if (!client.Available) return new(null, null, null, "updateAccess");
         byte[] catalog; string? discovered;
@@ -44,21 +45,37 @@ internal sealed class UpdateService
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
-            return new(null, null, null, "updateManual", discovered, page, ex as InstallError ?? new InstallError("updateInvalid"), notes);
+            return new(null, null, null, "updateManual", discovered, page, Refusal(ex), notes);
         }
     }
-    internal async Task<PreparedUpdate> Stage(string root, ReleaseCandidate release, UpdateDescriptor descriptor, byte[] bytes, CancellationToken token)
+    internal async Task<PreparedUpdate> Stage(string root, ReleaseCandidate release, UpdateDescriptor descriptor, byte[] bytes, CancellationToken token,
+        IProgress<int>? progress = null, string? updatesFolder = null, TimeSpan? stall = null)
     {
         InstallationEngine.Stopped();
         var verified = UpdatePolicy.Descriptor(bytes, release);
         if (!Contract.Encode(verified).AsSpan().SequenceEqual(Contract.Encode(descriptor))) throw new InstallError("updateInvalid");
         if (UpdateStaging.ManagedVersion(root, out var refusal) == null) throw refusal ?? new InstallError("notInstalled");
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GF2VR", "updates", Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(updatesFolder ?? UpdateStageCleanup.Folder, Guid.NewGuid().ToString("N"));
         string archive = Paths.Contained(folder, release.Archive.Name); // Reject linked parents before any write.
         Directory.CreateDirectory(folder);
-        await client.Download(release.Archive, archive, token);
+        try { await client.Download(release.Archive, archive, token, progress, stall); }
+        catch (Exception ex)
+        {
+            // Only this call's own partial download; the folder must be empty to be removed.
+            try { File.Delete(archive); Directory.Delete(folder); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (ex is OperationCanceledException && token.IsCancellationRequested) throw;
+            throw Refusal(ex);
+        }
         token.ThrowIfCancellationRequested();
         return await Task.Run(() => UpdateStaging.Extract(root, folder, archive, bytes, descriptor), token);
-        // Keep a failed stage for inspection; never recursively erase an unknown path.
+        // Keep a failed stage for inspection; UpdateStageCleanup removes only recognized finished or stale stages.
     }
+    // A connection or disk problem must not be described as a damaged ZIP.
+    internal static InstallError Refusal(Exception ex) => ex switch
+    {
+        InstallError e => e,
+        OperationCanceledException or System.Net.Http.HttpRequestException or System.Net.Http.HttpIOException => new InstallError("updateAccess"),
+        IOException or UnauthorizedAccessException => new InstallError("fileError"),
+        _ => new InstallError("updateInvalid")
+    };
 }

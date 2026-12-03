@@ -91,12 +91,13 @@ internal sealed class VrSettingsEditor : IDisposable
         double step = f.Key.Contains("Percent", StringComparison.Ordinal) ? 5 : f.Key.Contains("Degrees", StringComparison.Ordinal) ? 5 :
             f.Key.Contains("DurationMs", StringComparison.Ordinal) ? 5 : f.Group == "auxiliaryPanel" ? (f.Key.Contains("Rotation", StringComparison.Ordinal) || f.Key == "panelScreenTilt" ? 5 : .01) : .05;
         double value = Value(f).GetValue<double>() + direction * step;
-        try
-        {
-            var proposed = Fields.Clone(Editing); Fields.Set(proposed, f, JsonValue.Create(value)!); SettingsStore.Validate(proposed);
-            Set(f, JsonValue.Create(value)!);
-        }
+        try { SetNumber(f, value); }
         catch (Exception ex) { message = Texts.Describe(ex); Redraw = true; }
+    }
+    private void SetNumber(Field f, double value)
+    {
+        var proposed = Fields.Clone(Editing); Fields.Set(proposed, f, JsonValue.Create(value)!); SettingsStore.Validate(proposed);
+        Set(f, JsonValue.Create(value)!);
     }
     internal void ToggleOpen()
     {
@@ -139,7 +140,10 @@ internal sealed class VrSettingsEditor : IDisposable
         else if (type == 2)
         {
             string held = pressed; pressed = "";
-            if (hit != null && hit.Id == held) { hit.Activate(); Redraw = true; }
+            if (hit == null || hit.Id != held) return;
+            // One rejected action must not close the panel and lose the other edits.
+            try { hit.Activate(); } catch (Exception ex) { message = Texts.Describe(ex); }
+            Redraw = true;
         }
     }
     internal void Apply()
@@ -272,7 +276,7 @@ internal sealed class VrSettingsEditor : IDisposable
                 }
                 Button("number:confirm", Texts.Get("liveConfirm"), new(310, 720, 450, 90), () =>
                 {
-                    try { Set(number, JsonValue.Create(SettingsStore.Number(numericText, number.Key))!); number = null; message = ""; }
+                    try { SetNumber(number, SettingsStore.Number(numericText, number.Key)); number = null; message = ""; }
                     catch (Exception ex) { message = Texts.Describe(ex); }
                 });
                 Button("cancel", Texts.Get("liveCancel"), new(790, 720, 450, 90), () => number = null);
