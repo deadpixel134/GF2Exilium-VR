@@ -23,6 +23,7 @@ namespace GF2.Private
             internal int[] SampleIndices;
             internal List<Vector3> SampledVertices, SampledNormals;
             internal int Start;
+            internal bool BoundedNormals=true;
         }
         private sealed class ContactPatch
         {
@@ -36,6 +37,17 @@ namespace GF2.Private
             internal int Frame=-1;
             internal bool Outside;
             internal SurfaceHit LeftHit, RightHit;
+            internal bool DeferNormals;
+            internal Func<int,Vector3> ResolveNormal;
+            internal Vector3 CurrentNormal(int index)
+            {
+                foreach(ContactPatchSkin skin in Skins) {
+                    int v=index-skin.Start;
+                    if ((uint)v<(uint)skin.RestNormals.Length)
+                        return ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
+                }
+                throw new InvalidOperationException("patch-normal-index");
+            }
             internal int Region, RegionIndexCount;
             internal Transform RegionStart, RegionEnd;
             internal Vector3 SegmentStart, SegmentFinish;
@@ -185,6 +197,7 @@ namespace GF2.Private
                         surface.PatchBindError=Math.Max(surface.PatchBindError,error);
                         if (error>.001f*unit) throw new FormatException("patch-recover-residual");
                         data.RestVertices[v]=restPoint; data.RestNormals[v]=restNormal;
+                        data.BoundedNormals&=restNormal.sqrMagnitude<1e20f;
                         ++surface.PatchRecoveredVertices;
                     }
                     if (target.Region!=3) BuildInfluenceBoxes(data);
@@ -311,6 +324,8 @@ namespace GF2.Private
         private static bool ContactUpdatePatchGeometry(ContactPatch patch, Vector3 core)
         {
             patch.LeftHit=patch.RightHit=default(SurfaceHit);
+            patch.DeferNormals=patch.Region==1 || patch.Region==2;
+            if (patch.DeferNormals && patch.ResolveNormal==null) patch.ResolveNormal=patch.CurrentNormal;
             Vector3 minimum=new Vector3(Single.PositiveInfinity,Single.PositiveInfinity,Single.PositiveInfinity);
             Vector3 maximum=new Vector3(Single.NegativeInfinity,Single.NegativeInfinity,Single.NegativeInfinity);
             foreach (ContactPatchSkin skin in patch.Skins) {
@@ -329,6 +344,14 @@ namespace GF2.Private
                     Matrix4x4 matrix=world*skin.BindPoses[b];
                     if (!ContactFiniteMatrix(matrix) || !Finite(matrix.determinant) || matrix.determinant==0) return false;
                     skin.Matrices[b]=matrix; skin.NormalMatrices[b]=matrix.inverse.transpose;
+                    if (patch.DeferNormals) {
+                        Matrix4x4 n=skin.NormalMatrices[b];
+                        // Bound the four weighted products. Fall back to the full pass on uncertainty.
+                        patch.DeferNormals=skin.BoundedNormals && skin.WeightError<=.01f &&
+                            Math.Abs(n.m00)<1e10f && Math.Abs(n.m10)<1e10f && Math.Abs(n.m20)<1e10f &&
+                            Math.Abs(n.m01)<1e10f && Math.Abs(n.m11)<1e10f && Math.Abs(n.m21)<1e10f &&
+                            Math.Abs(n.m02)<1e10f && Math.Abs(n.m12)<1e10f && Math.Abs(n.m22)<1e10f;
+                    }
                 }
             }
             patch.Outside=OutsideInfluences(patch,core);
@@ -337,9 +360,13 @@ namespace GF2.Private
                 if (skin.DynamicSkin!=null) continue;
                 for (int v=0;v<skin.RestVertices.Length;++v) {
                     Vector3 position=ContactPatchMath.SkinPoint(skin.Matrices,skin.Weights[v],skin.RestVertices[v]);
-                    Vector3 normal=ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
-                    if (!Finite(position) || !Finite(normal)) return false;
-                    patch.Vertices[skin.Start+v]=position; patch.Normals[skin.Start+v]=normal;
+                    if (!Finite(position)) return false;
+                    patch.Vertices[skin.Start+v]=position;
+                    if (!patch.DeferNormals) {
+                        Vector3 normal=ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
+                        if (!Finite(normal)) return false;
+                        patch.Normals[skin.Start+v]=normal;
+                    }
                     // Clipped regions rebuild their bounds from the retained triangles.
                     if (patch.RegionVertices==null) IncludeRegionPoint(ref minimum,ref maximum,position);
                 }
@@ -376,7 +403,9 @@ namespace GF2.Private
             Vector3 point, normal; float depth;
             bool clipped=patch.RegionVertices!=null;
             float handRadius=contactSettings.HandRadius*contactHandScale;
-            bool touching=clipped?
+            bool touching=patch.DeferNormals?
+                ContactPatchMath.SampleDeferred(patch.Vertices,patch.ResolveNormal,patch.Triangles,patch.Core,
+                    patch.Minimum,patch.Maximum,hand,handRadius,out point,out normal,out depth):clipped?
                 ContactPatchMath.SampleSegment(patch.RegionVertices,patch.RegionNormals,patch.RegionTriangles,patch.RegionIndexCount,
                     patch.SegmentStart,patch.SegmentFinish,patch.Minimum,patch.Maximum,hand,handRadius,out point,out normal,out depth):
                 ContactPatchMath.Sample(patch.Vertices,patch.Normals,patch.Triangles,patch.Core,
