@@ -11,6 +11,38 @@ namespace GF2.Private
 {
     public static partial class ControllerDisplay
     {
+        // A bit per item lets us visit a sparse set once in original index order.
+        // Consume each word before processing it so relaxing vertices can requeue
+        // themselves for the next frame. No temporary lists or sorting on update.
+        private sealed class IndentSet
+        {
+            private readonly uint[] words;
+            internal IndentSet(int count) { words=new uint[(count+31)/32]; }
+            internal void Add(int index) { words[index>>5]|=1u<<(index&31); }
+            internal void Clear() { Array.Clear(words,0,words.Length); }
+            public Cursor GetEnumerator() { return new Cursor(words); }
+
+            public struct Cursor
+            {
+                private readonly uint[] words;
+                private int word, index;
+                private uint bits;
+                internal Cursor(uint[] source) { words=source; word=0; index=-1; bits=0; }
+                public int Current { get { return index; } }
+                public bool MoveNext()
+                {
+                    while (bits==0) {
+                        if (word==words.Length) return false;
+                        index=(word<<5)-1;
+                        bits=words[word]; words[word++]=0;
+                    }
+                    while ((bits&1)==0) { ++index; bits>>=1; }
+                    ++index; bits>>=1;
+                    return true;
+                }
+            }
+        }
+
         private sealed class ContactIndentSkin
         {
             internal SkinnedMeshRenderer Skin;
@@ -20,8 +52,8 @@ namespace GF2.Private
             internal Matrix4x4[] BindPoses, Matrices, NormalMatrices;
             internal Vector3[] BaseVertices, BaseNormals, Vertices, Normals, Offsets, Goals, NormalChanges;
             internal Vector4[] Tangents, OutputTangents;
-            internal int[] Triangles;
-            internal bool[] Touched;
+            internal int[] Triangles, IncidentStart, IncidentTriangles;
+            internal IndentSet Moving, AffectedTriangles, AffectedNormals;
             internal bool[] Used;
             internal List<Vector3> SamplePoints, SampleNormals;
             internal List<Vector4> SampleTangents;
@@ -89,6 +121,10 @@ namespace GF2.Private
             }
             owner.ChangedVertices=0;
             if (owner.Offsets!=null) Array.Clear(owner.Offsets,0,owner.Offsets.Length);
+            if (owner.Goals!=null) Array.Clear(owner.Goals,0,owner.Goals.Length);
+            if (owner.Moving!=null) owner.Moving.Clear();
+            if (owner.AffectedTriangles!=null) owner.AffectedTriangles.Clear();
+            if (owner.AffectedNormals!=null) owner.AffectedNormals.Clear();
         }
 
         private static void ContactDisposeIndent(ContactIndentSkin owner)
@@ -203,11 +239,23 @@ namespace GF2.Private
             }
             owner.Triangles=owner.Snapshot.triangles;
             if (owner.Triangles.Length==0 || owner.Triangles.Length%3!=0 || owner.Triangles.Length>786432) throw new FormatException("press-triangle-layout");
-            foreach (int index in owner.Triangles) if (index<0 || index>=count) throw new FormatException("press-index");
+            // Build a compact vertex -> incident triangle map once per owned mesh.
+            owner.IncidentStart=new int[count+1];
+            foreach (int index in owner.Triangles) {
+                if (index<0 || index>=count) throw new FormatException("press-index");
+                ++owner.IncidentStart[index+1];
+            }
+            for (int v=1;v<=count;++v) owner.IncidentStart[v]+=owner.IncidentStart[v-1];
+            int[] next=(int[])owner.IncidentStart.Clone();
+            owner.IncidentTriangles=new int[owner.Triangles.Length];
+            for (int i=0;i<owner.Triangles.Length;++i) owner.IncidentTriangles[next[owner.Triangles[i]]++]=i/3;
+            owner.Moving=new IndentSet(count);
+            owner.AffectedTriangles=new IndentSet(owner.Triangles.Length/3);
+            owner.AffectedNormals=new IndentSet(count);
             owner.Matrices=new Matrix4x4[owner.Bones.Length]; owner.NormalMatrices=new Matrix4x4[owner.Bones.Length];
             owner.BaseVertices=new Vector3[count]; owner.BaseNormals=new Vector3[count];
             owner.Vertices=new Vector3[count]; owner.Normals=new Vector3[count];
-            owner.Offsets=new Vector3[count]; owner.Goals=new Vector3[count]; owner.NormalChanges=new Vector3[count]; owner.Touched=new bool[count];
+            owner.Offsets=new Vector3[count]; owner.Goals=new Vector3[count]; owner.NormalChanges=new Vector3[count];
             owner.SamplePoints=new List<Vector3>(count); owner.SampleNormals=new List<Vector3>(count);
             owner.SampleTangents=new List<Vector4>(count);
             owner.Tangents=source.HasVertexAttribute(VertexAttribute.Tangent)?new Vector4[count]:new Vector4[0];
@@ -260,18 +308,18 @@ namespace GF2.Private
             if (owner.SamplePoints.Count!=owner.Weights.Length || owner.SampleNormals.Count!=owner.SamplePoints.Count ||
                 owner.SampleTangents.Count!=owner.Tangents.Length) throw new FormatException("press-bake-count");
             Matrix4x4 world=owner.Skin.transform.localToWorldMatrix, normalWorld=world.inverse.transpose;
+            var points=new ContactPatchMath.InversePass(owner.Matrices);
+            var normals=new ContactPatchMath.InversePass(owner.NormalMatrices);
             for (int v=0;v<owner.SamplePoints.Count;++v) {
                 BoneWeight weight=owner.Weights[v];
                 float sum=weight.weight0+weight.weight1+weight.weight2+weight.weight3;
                 if (!Finite(sum) || Math.Abs(sum-1)>.001f) throw new FormatException("press-weight-sum");
-                Vector3 point, normal; float error;
-                if (!ContactPatchMath.RecoverRest(owner.Matrices,owner.NormalMatrices,weight,
-                    world.MultiplyPoint3x4(owner.SamplePoints[v]),normalWorld.MultiplyVector(owner.SampleNormals[v]),out point,out normal,out error) ||
+                Vector3 point, normal; float error; Matrix4x4 inverse;
+                if (!ContactPatchMath.RecoverRest(ref points,ref normals,weight,
+                    world.MultiplyPoint3x4(owner.SamplePoints[v]),normalWorld.MultiplyVector(owner.SampleNormals[v]),out point,out normal,out error,out inverse) ||
                     error>.001f*(contactUnitScale>0?contactUnitScale:1)) throw new FormatException("press-rest-recovery");
                 owner.BaseVertices[v]=point; owner.BaseNormals[v]=normal.normalized;
                 if (owner.Tangents.Length==owner.SamplePoints.Count) {
-                    Matrix4x4 inverse;
-                    if (!ContactPatchMath.InverseSkin(owner.Matrices,weight,out inverse)) throw new FormatException("press-tangent-matrix");
                     Vector4 tangent=owner.SampleTangents[v];
                     Vector3 direction=inverse.MultiplyVector(world.MultiplyVector(new Vector3(tangent.x,tangent.y,tangent.z))).normalized;
                     if (!Finite(direction) || !Finite(tangent.w)) throw new FormatException("press-tangent");
@@ -282,19 +330,34 @@ namespace GF2.Private
             owner.BaseReady=true;
         }
 
-        private static void ContactIndentHand(ContactIndentSkin owner, ContactTarget target, ContactPatchSkin data, Vector3 hand)
+        // ContactUpdatePatchGeometry invalidates both hits before updating a mesh.
+        // Reuse only this hand's successful sample from the same update.
+        private struct SurfaceHit
+        {
+            internal Vector3 Hand, Point, Normal;
+            internal float Radius, Depth;
+        }
+
+        private static void ContactIndentHand(ContactIndentSkin owner, ContactTarget target, ContactPatchSkin data, Vector3 hand, SurfaceHit cached)
         {
             ContactPatch patch=target.Surface.Patch;
             Vector3 point, normal; float depth;
             float radius=contactSettings.HandRadius*contactHandScale;
-            bool hit=patch.RegionVertices!=null?
-                ContactPatchMath.SampleSegment(patch.RegionVertices,patch.RegionNormals,patch.RegionTriangles,patch.RegionIndexCount,
-                    patch.SegmentStart,patch.SegmentFinish,patch.Minimum,patch.Maximum,hand,radius,out point,out normal,out depth):
-                ContactPatchMath.Sample(patch.Vertices,patch.Normals,patch.Triangles,patch.Core,patch.Minimum,patch.Maximum,hand,radius,out point,out normal,out depth);
-            if (!hit) return;
+            if (cached.Depth>0 && cached.Radius==radius &&
+                hand.x==cached.Hand.x && hand.y==cached.Hand.y && hand.z==cached.Hand.z) {
+                point=cached.Point; normal=cached.Normal; depth=cached.Depth;
+            } else {
+                bool hit=patch.RegionVertices!=null?
+                    ContactPatchMath.SampleSegment(patch.RegionVertices,patch.RegionNormals,patch.RegionTriangles,patch.RegionIndexCount,
+                        patch.SegmentStart,patch.SegmentFinish,patch.Minimum,patch.Maximum,hand,radius,out point,out normal,out depth):
+                    ContactPatchMath.Sample(patch.Vertices,patch.Normals,patch.Triangles,patch.Core,patch.Minimum,patch.Maximum,hand,radius,out point,out normal,out depth);
+                if (!hit) return;
+            }
             float maximum=(target.Region==3?contactSettings.FacePressMeters:contactSettings.ThighPressMeters)*contactUnitScale;
             if (!Finite(maximum) || maximum<=0) return;
             Vector3 axis=patch.SegmentFinish-patch.SegmentStart;
+            float reach=radius*2, reachSquared=reach*reach;
+            var points=new ContactPatchMath.InversePass(owner.Matrices);
             for (int j=0;j<data.SampleIndices.Length;++j) {
                 int v=data.SampleIndices[j];
                 Vector3 world=ContactPatchMath.SkinPoint(owner.Matrices,owner.Weights[v],owner.BaseVertices[v]);
@@ -302,58 +365,65 @@ namespace GF2.Private
                     float along=Vector3.Dot(world-patch.SegmentStart,axis);
                     if (along<0 || along>axis.sqrMagnitude) continue;
                 }
+                // Goal is zero outside its support. Avoid skinning normals there.
+                if ((world-point).sqrMagnitude>=reachSquared) continue;
                 Vector3 outward=ContactPatchMath.SkinNormal(owner.NormalMatrices,owner.Weights[v],owner.BaseNormals[v]);
                 Vector3 goal=ContactPressMath.Goal(world,outward,point,normal,depth,radius*2,maximum);
                 if (goal.sqrMagnitude==0) continue;
                 Matrix4x4 inverse;
-                if (!ContactPatchMath.InverseSkin(owner.Matrices,owner.Weights[v],out inverse)) throw new FormatException("press-inverse");
+                if (!points.Get(owner.Weights[v],out inverse)) throw new FormatException("press-inverse");
                 Vector3 local=inverse.MultiplyVector(goal);
                 if (!Finite(local)) throw new FormatException("press-nonfinite-goal");
                 // Overlapping hands/patches share the strongest local displacement.
-                if (local.sqrMagnitude>owner.Goals[v].sqrMagnitude) owner.Goals[v]=local;
+                ContactIndentGoal(owner,v,local);
             }
+        }
+
+        private static void ContactIndentGoal(ContactIndentSkin owner, int v, Vector3 local)
+        {
+            if (local.sqrMagnitude<=owner.Goals[v].sqrMagnitude) return;
+            owner.Goals[v]=local;
+            owner.Moving.Add(v);
         }
 
         private static void ContactApplyIndentMesh(ContactIndentSkin owner, float dt)
         {
             int changed=0;
-            for (int v=0;v<owner.Vertices.Length;++v) {
-                if (owner.Offsets[v].sqrMagnitude==0 && owner.Goals[v].sqrMagnitude==0) {
-                    owner.Vertices[v]=owner.BaseVertices[v]; owner.Touched[v]=false; continue;
-                }
+            Array.Copy(owner.BaseVertices,owner.Vertices,owner.Vertices.Length);
+            foreach (int v in owner.Moving) {
                 owner.Offsets[v]=ContactPressMath.Relax(owner.Offsets[v],owner.Goals[v],dt,contactUnitScale);
                 if (!Finite(owner.Offsets[v])) throw new FormatException("press-offset");
                 owner.Vertices[v]=owner.BaseVertices[v]+owner.Offsets[v];
-                owner.Touched[v]=owner.Offsets[v].sqrMagnitude>0;
-                if (owner.Touched[v]) ++changed;
+                if (owner.Offsets[v].sqrMagnitude==0) continue;
+                ++changed;
+                owner.Moving.Add(v);
+                for (int j=owner.IncidentStart[v];j<owner.IncidentStart[v+1];++j)
+                    owner.AffectedTriangles.Add(owner.IncidentTriangles[j]);
             }
             owner.ChangedVertices=changed;
             if (changed==0) { ContactReleaseIndent(owner); return; }
             Array.Clear(owner.NormalChanges,0,owner.NormalChanges.Length);
-            for (int t=0;t<owner.Triangles.Length;t+=3) {
+            foreach (int triangle in owner.AffectedTriangles) {
+                int t=triangle*3;
                 int a=owner.Triangles[t], b=owner.Triangles[t+1], c=owner.Triangles[t+2];
-                if (!owner.Touched[a] && !owner.Touched[b] && !owner.Touched[c]) continue;
+                owner.AffectedNormals.Add(a); owner.AffectedNormals.Add(b); owner.AffectedNormals.Add(c);
                 Vector3 before=Vector3.Cross(owner.BaseVertices[b]-owner.BaseVertices[a],owner.BaseVertices[c]-owner.BaseVertices[a]).normalized;
                 Vector3 after=Vector3.Cross(owner.Vertices[b]-owner.Vertices[a],owner.Vertices[c]-owner.Vertices[a]).normalized;
                 Vector3 delta=after-before;
                 owner.NormalChanges[a]+=delta; owner.NormalChanges[b]+=delta; owner.NormalChanges[c]+=delta;
             }
-            for (int v=0;v<owner.Normals.Length;++v) {
-                if (owner.NormalChanges[v].sqrMagnitude==0) {
-                    owner.Normals[v]=owner.BaseNormals[v];
-                    if (owner.Tangents.Length==owner.Normals.Length) owner.OutputTangents[v]=owner.Tangents[v];
-                    continue;
-                }
+            Array.Copy(owner.BaseNormals,owner.Normals,owner.Normals.Length);
+            if (owner.Tangents.Length==owner.Normals.Length)
+                Array.Copy(owner.Tangents,owner.OutputTangents,owner.Tangents.Length);
+            foreach (int v in owner.AffectedNormals) {
+                if (owner.NormalChanges[v].sqrMagnitude==0) continue;
                 owner.Normals[v]=(owner.BaseNormals[v]+owner.NormalChanges[v]).normalized;
                 if (!Finite(owner.Normals[v]) || owner.Normals[v].sqrMagnitude==0) throw new FormatException("press-normal");
                 if (owner.Tangents.Length==owner.Normals.Length) {
                     Vector4 tangent=owner.Tangents[v];
-                    if (owner.NormalChanges[v].sqrMagnitude>0) {
-                        Vector3 direction=new Vector3(tangent.x,tangent.y,tangent.z);
-                        direction=(direction-owner.Normals[v]*Vector3.Dot(owner.Normals[v],direction)).normalized;
-                        tangent=new Vector4(direction.x,direction.y,direction.z,tangent.w);
-                    }
-                    owner.OutputTangents[v]=tangent;
+                    Vector3 direction=new Vector3(tangent.x,tangent.y,tangent.z);
+                    direction=(direction-owner.Normals[v]*Vector3.Dot(owner.Normals[v],direction)).normalized;
+                    owner.OutputTangents[v]=new Vector4(direction.x,direction.y,direction.z,tangent.w);
                 }
             }
             owner.Owned.vertices=owner.Vertices; owner.Owned.normals=owner.Normals;
@@ -388,8 +458,8 @@ namespace GF2.Private
                             if (!ContactSettings.DetectionOnly(target.Region) || target.SurfaceState!=5 ||
                                 target.ContactFrame!=Time.frameCount || target.InsideMask==0) continue;
                             foreach (ContactPatchSkin data in target.Surface.Patch.Skins) if (data.SourceSkin==owner.Skin) {
-                                if ((target.InsideMask&contactMask&1)!=0) ContactIndentHand(owner,target,data,contactLeft);
-                                if ((target.InsideMask&contactMask&2)!=0) ContactIndentHand(owner,target,data,contactRight);
+                                if ((target.InsideMask&contactMask&1)!=0) ContactIndentHand(owner,target,data,contactLeft,target.Surface.Patch.LeftHit);
+                                if ((target.InsideMask&contactMask&2)!=0) ContactIndentHand(owner,target,data,contactRight,target.Surface.Patch.RightHit);
                             }
                         }
                         ContactApplyIndentMesh(owner,dt);

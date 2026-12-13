@@ -119,9 +119,25 @@ namespace GF2.Private
                 Vector3 normal=normalWorld.MultiplyVector(skin.SampledNormals[index]);
                 if (!Finite(point) || !Finite(normal) || normal.sqrMagnitude<1e-12f) return false;
                 patch.Vertices[skin.Start+v]=point; patch.Normals[skin.Start+v]=normal;
-                minimum=Vector3.Min(minimum,point); maximum=Vector3.Max(maximum,point);
+                IncludeRegionPoint(ref minimum,ref maximum,point);
             }
             return true;
+        }
+
+        private static int ClipSide(Vector3 p, Vector3 start, Vector3 axis, float length)
+        {
+            float t=(p.x-start.x)*axis.x+(p.y-start.y)*axis.y+(p.z-start.z)*axis.z;
+            return t<0 ? 1 : t>length ? 2 : 0;
+        }
+
+        private static void IncludeRegionPoint(ref Vector3 lo, ref Vector3 hi, Vector3 p)
+        {
+            if (p.x<lo.x) lo.x=p.x;
+            if (p.y<lo.y) lo.y=p.y;
+            if (p.z<lo.z) lo.z=p.z;
+            if (p.x>hi.x) hi.x=p.x;
+            if (p.y>hi.y) hi.y=p.y;
+            if (p.z>hi.z) hi.z=p.z;
         }
 
         private static bool ContactClipThigh(ContactPatch patch, ref Vector3 minimum, ref Vector3 maximum)
@@ -130,12 +146,29 @@ namespace GF2.Private
                 patch.RegionEnd.parent.parent!=patch.RegionStart || !patch.RegionEnd.gameObject.activeInHierarchy) return false;
             Vector3 start=patch.RegionStart.position, end=patch.RegionEnd.position;
             if (!Finite(start) || !Finite(end) || (end-start).sqrMagnitude<1e-12f) return false;
+            Vector3 axis=end-start;
+            float length=axis.sqrMagnitude;
+            if (!Finite(length) || length<=1e-12f) return false;
             int written=0;
             minimum=new Vector3(Single.PositiveInfinity,Single.PositiveInfinity,Single.PositiveInfinity);
             maximum=new Vector3(Single.NegativeInfinity,Single.NegativeInfinity,Single.NegativeInfinity);
             for (int i=0;i<patch.Triangles.Length;i+=3) {
                 int a=patch.Triangles[i], b=patch.Triangles[i+1], c=patch.Triangles[i+2];
-                int count=ContactRegionMath.ClipTriangle(patch.Vertices[a],patch.Vertices[b],patch.Vertices[c],
+                // Vertices and normals have already been validated by the skinning pass.
+                // Clip only boundary triangles, preserving the original winding and order.
+                Vector3 va=patch.Vertices[a], vb=patch.Vertices[b], vc=patch.Vertices[c];
+                int sa=ClipSide(va,start,axis,length), sb=ClipSide(vb,start,axis,length), sc=ClipSide(vc,start,axis,length);
+                if ((sa&sb&sc)!=0) continue;
+                if ((sa|sb|sc)==0) {
+                    patch.RegionVertices[written]=va; patch.RegionNormals[written++]=patch.Normals[a];
+                    patch.RegionVertices[written]=vb; patch.RegionNormals[written++]=patch.Normals[b];
+                    patch.RegionVertices[written]=vc; patch.RegionNormals[written++]=patch.Normals[c];
+                    IncludeRegionPoint(ref minimum,ref maximum,va);
+                    IncludeRegionPoint(ref minimum,ref maximum,vb);
+                    IncludeRegionPoint(ref minimum,ref maximum,vc);
+                    continue;
+                }
+                int count=ContactRegionMath.ClipTriangle(va,vb,vc,
                     patch.Normals[a],patch.Normals[b],patch.Normals[c],start,end,
                     patch.ClipA,patch.ClipB,patch.ClipNormalA,patch.ClipNormalB);
                 for (int t=1;t<count-1;++t) for (int corner=0;corner<3;++corner) {
@@ -143,7 +176,7 @@ namespace GF2.Private
                     Vector3 point=patch.ClipA[index], normal=patch.ClipNormalA[index];
                     if (!Finite(point) || !Finite(normal)) return false;
                     patch.RegionVertices[written]=point; patch.RegionNormals[written]=normal;
-                    minimum=Vector3.Min(minimum,point); maximum=Vector3.Max(maximum,point);
+                    IncludeRegionPoint(ref minimum,ref maximum,point);
                     ++written;
                 }
             }

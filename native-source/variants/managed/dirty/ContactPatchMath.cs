@@ -46,21 +46,56 @@ namespace GF2.Private
         internal static bool InverseSkin(Matrix4x4[] matrices, BoneWeight weight, out Matrix4x4 inverse)
         { return InvertStable(Blend(matrices,weight),out inverse); }
 
+        // Rigid parts of a face can contain thousands of copies of one weight.
+        // A pass lives only while the matrix array is unchanged. Mixed weights
+        // always go through the complete conditioned inverse.
+        internal struct InversePass
+        {
+            internal readonly Matrix4x4[] Matrices;
+            private int bone;
+            private float amount;
+            private Matrix4x4 cached;
+
+            internal InversePass(Matrix4x4[] matrices)
+            {
+                Matrices=matrices;
+                bone=-1; amount=0; cached=new Matrix4x4();
+            }
+
+            internal bool Get(BoneWeight weight, out Matrix4x4 inverse)
+            {
+                bool rigid=weight.weight0>0 && weight.weight1==0 && weight.weight2==0 && weight.weight3==0;
+                if (rigid && weight.boneIndex0==bone && weight.weight0==amount) { inverse=cached; return true; }
+                if (!InverseSkin(Matrices,weight,out inverse)) return false;
+                if (rigid) { bone=weight.boneIndex0; amount=weight.weight0; cached=inverse; }
+                return true;
+            }
+        }
+
         // Invert the complete weighted skin transform, not each bone separately.
         // This reconstructs rest geometry from a readable current BakeMesh even
         // when the original mesh has discarded its CPU vertex/index buffers.
         internal static bool RecoverRest(Matrix4x4[] matrices, Matrix4x4[] normalMatrices, BoneWeight weight,
             Vector3 worldPoint, Vector3 worldNormal, out Vector3 point, out Vector3 normal, out float error)
         {
+            var points=new InversePass(matrices);
+            var normals=new InversePass(normalMatrices);
+            Matrix4x4 inverse;
+            return RecoverRest(ref points,ref normals,weight,worldPoint,worldNormal,out point,out normal,out error,out inverse);
+        }
+
+        internal static bool RecoverRest(ref InversePass points, ref InversePass normals, BoneWeight weight,
+            Vector3 worldPoint, Vector3 worldNormal, out Vector3 point, out Vector3 normal, out float error, out Matrix4x4 inversePoint)
+        {
             point=normal=Vector3.zero; error=0;
-            Matrix4x4 inversePoint, inverseNormal;
+            inversePoint=new Matrix4x4();
+            Matrix4x4 inverseNormal;
             if (!ContactMotion.Finite(worldPoint) || !ContactMotion.Finite(worldNormal) || worldNormal.sqrMagnitude==0 ||
-                !InvertStable(Blend(matrices,weight),out inversePoint) ||
-                !InvertStable(Blend(normalMatrices,weight),out inverseNormal)) return false;
+                !points.Get(weight,out inversePoint) || !normals.Get(weight,out inverseNormal)) return false;
             point=inversePoint.MultiplyPoint3x4(worldPoint);
             normal=inverseNormal.MultiplyVector(worldNormal);
             if (!ContactMotion.Finite(point) || !ContactMotion.Finite(normal) || normal.sqrMagnitude==0) return false;
-            error=(SkinPoint(matrices,weight,point)-worldPoint).magnitude;
+            error=(SkinPoint(points.Matrices,weight,point)-worldPoint).magnitude;
             return ContactMotion.Finite(error);
         }
 
@@ -68,26 +103,30 @@ namespace GF2.Private
         // bit 2 is BC, bit 4 is CA. Interior points have no edge bits.
         internal static Vector3 Closest(Vector3 p, Vector3 a, Vector3 b, Vector3 c, out int edges)
         {
-            Vector3 ab=b-a, ac=c-a, ap=p-a;
-            float d1=Vector3.Dot(ab,ap), d2=Vector3.Dot(ac,ap);
+            // Keep the Voronoi tests in the same order while avoiding repeated
+            // Vector3 subtraction and dot-product calls on the game's runtime.
+            float abx=b.x-a.x, aby=b.y-a.y, abz=b.z-a.z;
+            float acx=c.x-a.x, acy=c.y-a.y, acz=c.z-a.z;
+            float x=p.x-a.x, y=p.y-a.y, z=p.z-a.z;
+            float d1=abx*x+aby*y+abz*z, d2=acx*x+acy*y+acz*z;
             if (d1<=0 && d2<=0) { edges=5; return a; }
-            Vector3 bp=p-b;
-            float d3=Vector3.Dot(ab,bp), d4=Vector3.Dot(ac,bp);
+            x=p.x-b.x; y=p.y-b.y; z=p.z-b.z;
+            float d3=abx*x+aby*y+abz*z, d4=acx*x+acy*y+acz*z;
             if (d3>=0 && d4<=d3) { edges=3; return b; }
             float vc=d1*d4-d3*d2;
-            if (vc<=0 && d1>=0 && d3<=0) { edges=1; return a+ab*(d1/(d1-d3)); }
-            Vector3 cp=p-c;
-            float d5=Vector3.Dot(ab,cp), d6=Vector3.Dot(ac,cp);
+            if (vc<=0 && d1>=0 && d3<=0) { edges=1; return a+new Vector3(abx,aby,abz)*(d1/(d1-d3)); }
+            x=p.x-c.x; y=p.y-c.y; z=p.z-c.z;
+            float d5=abx*x+aby*y+abz*z, d6=acx*x+acy*y+acz*z;
             if (d6>=0 && d5<=d6) { edges=6; return c; }
             float vb=d5*d2-d1*d6;
-            if (vb<=0 && d2>=0 && d6<=0) { edges=4; return a+ac*(d2/(d2-d6)); }
+            if (vb<=0 && d2>=0 && d6<=0) { edges=4; return a+new Vector3(acx,acy,acz)*(d2/(d2-d6)); }
             float va=d3*d6-d5*d4;
             if (va<=0 && d4-d3>=0 && d5-d6>=0) {
                 edges=2; return b+(c-b)*((d4-d3)/((d4-d3)+(d5-d6)));
             }
             float divisor=va+vb+vc;
             edges=0;
-            return a+ab*(vb/divisor)+ac*(vc/divisor);
+            return a+new Vector3(abx,aby,abz)*(vb/divisor)+new Vector3(acx,acy,acz)*(vc/divisor);
         }
 
         // Close each finite surface triangle toward the unmodified tissue core.
@@ -95,18 +134,23 @@ namespace GF2.Private
         // layer happens to contain the nearest point.
         private static bool Contains(Vector3 a, Vector3 b, Vector3 c, Vector3 hand, Vector3 core)
         {
-            a-=core; b-=core; c-=core; hand-=core;
-            Vector3 bc=Vector3.Cross(b,c);
-            float volume=Vector3.Dot(a,bc);
-            double scale=(double)a.sqrMagnitude*b.sqrMagnitude*c.sqrMagnitude;
-            if (!ContactMotion.Finite(volume) || volume==0 ||
-                (double)volume*volume<=scale*1e-12) return false;
-            float first=Vector3.Dot(hand,bc)/volume;
-            float second=Vector3.Dot(a,Vector3.Cross(hand,c))/volume;
-            float third=Vector3.Dot(a,Vector3.Cross(b,hand))/volume;
+            // Same barycentric test and tolerance. Stop on the first failed coordinate.
+            float ax=a.x-core.x, ay=a.y-core.y, az=a.z-core.z;
+            float bx=b.x-core.x, by=b.y-core.y, bz=b.z-core.z;
+            float cx=c.x-core.x, cy=c.y-core.y, cz=c.z-core.z;
+            float x=by*cz-bz*cy, y=bz*cx-bx*cz, z=bx*cy-by*cx;
+            float volume=ax*x+ay*y+az*z;
+            if (volume==0 || !ContactMotion.Finite(volume)) return false;
+            float hx=hand.x-core.x, hy=hand.y-core.y, hz=hand.z-core.z;
             const float tolerance=1e-6f;
-            return ContactMotion.Finite(first) && ContactMotion.Finite(second) && ContactMotion.Finite(third) &&
-                first>=-tolerance && second>=-tolerance && third>=-tolerance && first+second+third<=1+tolerance;
+            float first=(hx*x+hy*y+hz*z)/volume;
+            if (!(first>=-tolerance)) return false;
+            float second=(ax*(hy*cz-hz*cy)+ay*(hz*cx-hx*cz)+az*(hx*cy-hy*cx))/volume;
+            if (!(second>=-tolerance)) return false;
+            float third=(ax*(by*hz-bz*hy)+ay*(bz*hx-bx*hz)+az*(bx*hy-by*hx))/volume;
+            if (!(third>=-tolerance && first+second+third<=1+tolerance)) return false;
+            double scale=(double)(ax*ax+ay*ay+az*az)*(bx*bx+by*by+bz*bz)*(cx*cx+cy*cy+cz*cz);
+            return (double)volume*volume>scale*1e-12;
         }
 
         internal static bool Sample(Vector3[] vertices, Vector3[] normals, int[] triangles,
@@ -139,26 +183,43 @@ namespace GF2.Private
                 hand.x<minimum.x-handRadius || hand.y<minimum.y-handRadius || hand.z<minimum.z-handRadius ||
                 hand.x>maximum.x+handRadius || hand.y>maximum.y+handRadius || hand.z>maximum.z+handRadius) return false;
             float nearest=Single.PositiveInfinity;
+            Vector3 lower=new Vector3(Single.NegativeInfinity,Single.NegativeInfinity,Single.NegativeInfinity);
+            Vector3 upper=new Vector3(Single.PositiveInfinity,Single.PositiveInfinity,Single.PositiveInfinity);
+            // Conservative slack for rounding at triangle boundaries, scaled
+            // by the bounds of this patch. Ambiguous cases keep the full test.
+            float slack=1e-5f*(1+minimum.magnitude+maximum.magnitude);
             bool inside=false;
             for (int i=0;i<indexCount;i+=3) {
                 int ia=triangles[i], ib=triangles[i+1], ic=triangles[i+2];
                 Vector3 a=vertices[ia], b=vertices[ib], c=vertices[ic];
-                Vector3 cross=Vector3.Cross(b-a,c-a);
-                float length=cross.magnitude;
-                if (!ContactMotion.Finite(length) || length<=1e-12f) continue;
-                if (!inside) inside=Contains(a,b,c,hand,core);
+                bool contains=!inside && Contains(a,b,c,hand,core);
                 // The convex hull of a surface triangle and a finite bone
                 // segment is the union of these five tetrahedra. It retains
                 // deep contact along the thigh axis without an infinite cone.
-                if (!inside && segment) inside=Contains(a,b,c,hand,end) || Contains(a,b,core,hand,end) ||
+                if (!inside && !contains && segment) contains=Contains(a,b,c,hand,end) || Contains(a,b,core,hand,end) ||
                     Contains(a,c,core,hand,end) || Contains(b,c,core,hand,end);
+                // A triangle wholly beyond one face of the nearest-point cube
+                // cannot improve the distance. Its volume can still contain the hand.
+                bool beyond=(a.x<lower.x && b.x<lower.x && c.x<lower.x) || (a.x>upper.x && b.x>upper.x && c.x>upper.x) ||
+                    (a.y<lower.y && b.y<lower.y && c.y<lower.y) || (a.y>upper.y && b.y>upper.y && c.y>upper.y) ||
+                    (a.z<lower.z && b.z<lower.z && c.z<lower.z) || (a.z>upper.z && b.z>upper.z && c.z>upper.z);
+                if (beyond && !contains) continue;
+                Vector3 cross=Vector3.Cross(b-a,c-a);
+                float length=cross.magnitude;
+                if (!ContactMotion.Finite(length) || length<=1e-12f) continue;
+                inside|=contains;
+                if (beyond) continue;
                 int edges;
                 Vector3 candidate=Closest(hand,a,b,c,out edges);
-                float squared=(hand-candidate).sqrMagnitude;
-                if (!ContactMotion.Finite(squared) || squared>=nearest) continue;
+                float dx=hand.x-candidate.x, dy=hand.y-candidate.y, dz=hand.z-candidate.z;
+                float squared=dx*dx+dy*dy+dz*dz;
+                if (!(squared<nearest)) continue;
                 Vector3 outward=cross/length;
                 if (Vector3.Dot(outward,normals[ia]+normals[ib]+normals[ic])<0) outward=outward*-1;
                 nearest=squared; point=candidate; normal=outward;
+                float radius=(float)Math.Sqrt(nearest)+slack;
+                lower=new Vector3(hand.x-radius,hand.y-radius,hand.z-radius);
+                upper=new Vector3(hand.x+radius,hand.y+radius,hand.z+radius);
             }
             if (!ContactMotion.Finite(nearest)) return false;
             float distance=(float)Math.Sqrt(nearest);

@@ -35,6 +35,7 @@ namespace GF2.Private
             internal bool DisplayFault;
             internal int Frame=-1;
             internal bool Outside;
+            internal SurfaceHit LeftHit, RightHit;
             internal int Region, RegionIndexCount;
             internal Transform RegionStart, RegionEnd;
             internal Vector3 SegmentStart, SegmentFinish;
@@ -309,6 +310,7 @@ namespace GF2.Private
 
         private static bool ContactUpdatePatchGeometry(ContactPatch patch, Vector3 core)
         {
+            patch.LeftHit=patch.RightHit=default(SurfaceHit);
             Vector3 minimum=new Vector3(Single.PositiveInfinity,Single.PositiveInfinity,Single.PositiveInfinity);
             Vector3 maximum=new Vector3(Single.NegativeInfinity,Single.NegativeInfinity,Single.NegativeInfinity);
             foreach (ContactPatchSkin skin in patch.Skins) {
@@ -338,7 +340,8 @@ namespace GF2.Private
                     Vector3 normal=ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
                     if (!Finite(position) || !Finite(normal)) return false;
                     patch.Vertices[skin.Start+v]=position; patch.Normals[skin.Start+v]=normal;
-                    minimum=Vector3.Min(minimum,position); maximum=Vector3.Max(maximum,position);
+                    // Clipped regions rebuild their bounds from the retained triangles.
+                    if (patch.RegionVertices==null) IncludeRegionPoint(ref minimum,ref maximum,position);
                 }
             }
             if (patch.RegionVertices!=null) {
@@ -381,6 +384,11 @@ namespace GF2.Private
             if (!touching) {
                 if (inside==0 && normal.sqrMagnitude>0) target.ContactPoint=point;
                 return;
+            }
+            if (ContactSettings.DetectionOnly(target.Region)) {
+                var result=new SurfaceHit {Hand=hand, Radius=handRadius, Point=point, Normal=normal, Depth=depth};
+                if (bit==1) patch.LeftHit=result;
+                else if (bit==2) patch.RightHit=result;
             }
             inside|=bit;
             desired-=normal*Math.Min(depth,maximum); pressure-=normal*depth;

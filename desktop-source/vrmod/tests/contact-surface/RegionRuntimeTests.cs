@@ -41,6 +41,7 @@ namespace GF2.Private
             internal Vector3 SegmentStart, SegmentFinish, Core;
             internal int Frame, RegionIndexCount;
             internal bool Outside;
+            internal SurfaceHit LeftHit, RightHit;
         }
         private sealed class ContactPatchSkin
         {
@@ -101,6 +102,38 @@ namespace GF2.Private
             Check(ContactRelatedBone(target,hip) && ContactRelatedBone(target,part),"upper-leg influences selected");
             Check(!ContactRelatedBone(target,knee) && !ContactRelatedBone(target,ankle),"distal descendants excluded");
 
+            // The fast path must match clipping each triangle individually, including both planes.
+            var rng=new Random(1807);
+            var clipped=new ContactPatch {
+                RegionStart=hip,RegionEnd=knee,Vertices=new Vector3[3],Normals=new[]{Vector3.up,Vector3.right,Vector3.forward},
+                Triangles=new[]{0,1,2},RegionVertices=new Vector3[9],RegionNormals=new Vector3[9],
+                ClipA=new Vector3[6],ClipB=new Vector3[6],ClipNormalA=new Vector3[6],ClipNormalB=new Vector3[6]
+            };
+            var buf=new Vector3[6];var normals=new Vector3[6];var spare=new Vector3[6];var normSpare=new Vector3[6];
+            for (int pass=0;pass<512;pass++) {
+                float Next() => (float)(rng.NextDouble()*4-2);
+                hip.position=new Vector3(Next(),Next(),Next());
+                knee.position=hip.position+new Vector3(Next(),Next(),Next());
+                var vs=clipped.Vertices;var ns=clipped.Normals;
+                for(int i=0;i<3;++i) vs[i]=new Vector3(Next(),Next(),Next());
+                if(pass%7==0) vs[0]=hip.position;
+                if(pass%11==0) vs[1]=knee.position;
+                int n=ContactRegionMath.ClipTriangle(vs[0],vs[1],vs[2],ns[0],ns[1],ns[2],
+                    hip.position,knee.position,buf,spare,normals,normSpare);
+                Vector3 lo=default,hi=default;
+                bool present=ContactClipThigh(clipped,ref lo,ref hi);
+                Check(present==(n>=3) && clipped.RegionIndexCount==Math.Max(n-2,0)*3,"clip count");
+                int ix=0;
+                var expectedLo=Vector3.Min(hip.position,knee.position);
+                var expectedHi=Vector3.Max(hip.position,knee.position);
+                for(int j=1;j<n-1;++j) foreach(int k in new[]{0,j,j+1}) {
+                    Check((clipped.RegionVertices[ix]-buf[k]).sqrMagnitude==0 &&
+                        (clipped.RegionNormals[ix]-normals[k]).sqrMagnitude==0,"clip position, winding and normal");
+                    expectedLo=Vector3.Min(expectedLo,buf[k]); expectedHi=Vector3.Max(expectedHi,buf[k]);
+                    ++ix;
+                }
+                Check((expectedLo-lo).sqrMagnitude==0 && (expectedHi-hi).sqrMagnitude==0,"clip bounds");
+            }
             var source=new Mesh {vertexCount=3};
             var renderer=new SkinnedMeshRenderer {sharedMesh=source,transform=new Transform {localToWorldMatrix=Matrix4x4.Translate(2,3,4)}};
             renderer.Points=new[]{new Vector3(0,0,0),Vector3.right,Vector3.up};

@@ -39,6 +39,11 @@ internal static class InteriorContactTests
         triangles=triangles.Concat(triangles.Select(v=>v+6)).ToArray();
         Check(Sample(new(.5f,.5f,-.15f),out float layered) && Math.Abs(layered-.085f)<1e-5f,
             "outer volume holds beyond nearer inner clothing layer");
+        // The nearest face is found first. The more distant layer must still
+        // contribute containment even when it cannot change the nearest point.
+        triangles=triangles.Skip(6).Concat(triangles.Take(6)).ToArray();
+        Check(Sample(new(.5f,.5f,-.15f),out float innerFirst) && innerFirst==layered,
+            "distance pruning preserves containment by a later surface");
         Check(!Sample(new(.5f,.5f,.04f),out _),"layered exterior onset unchanged");
         core=new(float.NaN,0,0);
         Check(!Sample(new(.5f,.5f,-.1f),out _),"invalid core rejected");
