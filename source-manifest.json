@@ -1,24 +1,24 @@
 {
   "schemaVersion": 2,
   "product": "GF2VR",
-  "version": "1.3.20",
+  "version": "1.3.21",
   "scope": "PAIRED_NATIVE_DESKTOP_SOURCE_AND_FOUR_LANGUAGE_PLAYER_DOCS",
   "repository": "deadpixel134/GF2Exilium-VR",
   "nativeSourceReproduction": "EXACT_PAIRED_RELEASE_REPRODUCTION",
   "nativeVariants": [
     {
-      "buildId": "GF2VR-DIRTY-1320-HISTORY002",
-      "dllSha256": "AE2951054BBDBFC7F57564D7A8B0127629BF2DD3F55D86F3952FF4E3752A60D8",
+      "buildId": "GF2VR-DIRTY-1321-PERF001",
+      "dllSha256": "C4B25D5AC431FDE85C1066E4C063001A745D500DD3B878125BB5C77041ED7AF7",
       "flavor": "Dirty",
       "commonCoreSha256": "62301F383EC62905EEA6440B0D894C9EB5308B0D53C54CFDD28CD95F19C7F709",
-      "nativeProofSha256": "0ABB22A202AA329ED94DF675678FFF6744D7272956E912E6FA2312594934031B"
+      "nativeProofSha256": "F8D7712F492F99758390E507FE8913D3961872895651746250C9874C36BEA7BE"
     },
     {
-      "buildId": "GF2VR-CLEAN-1320-HISTORY002",
-      "dllSha256": "7EE21BADE4922A40B14999772EBAEFCD477070C7AFB4762DBD61D235A979CDAB",
+      "buildId": "GF2VR-CLEAN-1321-PERF001",
+      "dllSha256": "EF8ACB023DB06FB6A6B0CBD52661A0401F335E6C712C69105A66EE692FA4F005",
       "flavor": "Clean",
       "commonCoreSha256": "62301F383EC62905EEA6440B0D894C9EB5308B0D53C54CFDD28CD95F19C7F709",
-      "nativeProofSha256": "4B57EBFCB892C2BD9C5AAEE099A3DFF966DB9CC06AF2392CC8A638C285FFEBCF"
+      "nativeProofSha256": "441E2A1679594790769D7C1A3CE62E063D93487FF0BA7ABFE1A2270486CB60FC"
     }
   ],
   "commonCoreSha256": "62301F383EC62905EEA6440B0D894C9EB5308B0D53C54CFDD28CD95F19C7F709",
@@ -563,8 +563,8 @@
     },
     {
       "path": "desktop-source/vrmod/tests/contact-surface/RestRecoveryTests.cs",
-      "bytes": 5326,
-      "sha256": "752FEFCDC82E81EB8D5172D438DB6410B4BDB2B6865B8FC98B888A428FF9F8F8"
+      "bytes": 5953,
+      "sha256": "8923D90B38463B60D849BC8C4B9F0C690A065F371722A6A209D92443DBD1A715"
     },
     {
       "path": "desktop-source/vrmod/tools/build_desktop_private_runtime.ps1",
@@ -613,8 +613,8 @@
     },
     {
       "path": "docs/en/RELEASE_NOTES.md",
-      "bytes": 18479,
-      "sha256": "482E0D886657D7AB221672118EFBF8D8E5F0297F83E9C724D98F014325E264BF"
+      "bytes": 19295,
+      "sha256": "8E4794FBD97A43C101E3E28FE155F7DCAD2D82A46B17C0CB662DD1BE2D60B2F8"
     },
     {
       "path": "docs/en/RELEASE_READINESS.md",
@@ -753,8 +753,8 @@
     },
     {
       "path": "docs/ja/RELEASE_NOTES.md",
-      "bytes": 21964,
-      "sha256": "5C635C84D2142CD2E39536451BB7639E79137798510EB0AEE06D3AFCF1CB45AB"
+      "bytes": 22969,
+      "sha256": "149EAD6466CE81B7C5F085C5903B24CBA0DC1C67D68B15017FBBC67DCFFC4706"
     },
     {
       "path": "docs/ja/RELEASE_READINESS.md",
@@ -813,8 +813,8 @@
     },
     {
       "path": "docs/ko/RELEASE_NOTES.md",
-      "bytes": 21389,
-      "sha256": "BF760933AD1F2371B07C4DCFB921A562BD8569C78FFB31AFE8E74B97C2663E91"
+      "bytes": 22381,
+      "sha256": "166E31DD91B14DDF913082AB29F19CEAA5C0261C0BBB200E9ADFA806D5549AE8"
     },
     {
       "path": "docs/ko/RELEASE_READINESS.md",
@@ -1383,8 +1383,8 @@
     },
     {
       "path": "docs/zh-CN/RELEASE_NOTES.md",
-      "bytes": 16688,
-      "sha256": "C2CA05A3FDD1C67A312080668F915FAB5C6551038DAC2991A54B75369F5B7A45"
+      "bytes": 17475,
+      "sha256": "8E04E7362A8E0C88FC6605F6DC355BF7367680E8610AE6F3D6BD79137FADCD4E"
     },
     {
       "path": "docs/zh-CN/RELEASE_READINESS.md",
@@ -2638,13 +2638,13 @@
     },
     {
       "path": "native-source/variants/Clean/native-build.json",
-      "bytes": 7627,
-      "sha256": "4CF0598E77CD7238A712A42AABF8F481177E09ADCEAF61E4FF20FA006E53F455"
+      "bytes": 7624,
+      "sha256": "E972E5E98F4D82848ED837B62ADB808714C356CCFECF9E7561A5D5CDD6E563CD"
     },
     {
       "path": "native-source/variants/Clean/overlay/build-config/probe_config.h",
-      "bytes": 801,
-      "sha256": "DEF24C288E87751D5C9D767D91A1C2DB3C39E3456462A3134ADC96D4C20FFCC9"
+      "bytes": 786,
+      "sha256": "44AAFFCF14C29B42396237802AF9C2696F9F3720193E7FF80FBEA554A2C22E04"
     },
     {
       "path": "native-source/variants/Clean/overlay/src/stereo/gf2_touch_bridge_package.h",
@@ -2663,13 +2663,13 @@
     },
     {
       "path": "native-source/variants/Dirty/native-build.json",
-      "bytes": 7681,
-      "sha256": "98EBD545F52FA6323BCDC3DFCBCBBFFAE28150E6C12F814649D7847B505C1466"
+      "bytes": 7678,
+      "sha256": "8C31934080D7E0E31E9DECE9FAC7CF7F66BF25FC156233760373F83A45135443"
     },
     {
       "path": "native-source/variants/Dirty/overlay/build-config/probe_config.h",
-      "bytes": 801,
-      "sha256": "1777D2C1C524346EBB11F2B5DF8C42F3E984AF0A2C75C79B2DE137FE7FC0870C"
+      "bytes": 786,
+      "sha256": "E2DE36F0C8CEA391317B17218927814491CF0BC1E4BC63B4122BEAFB5BAC4F29"
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/contact_haptic_config.h",
@@ -2683,8 +2683,8 @@
     },
     {
       "path": "native-source/variants/Dirty/overlay/src/stereo/gf2_touch_bridge_package.h",
-      "bytes": 559903,
-      "sha256": "9B19EFEEC087D71611875851CA18CA2819B09E530816BBDB8DE1BDD7F9538608"
+      "bytes": 567711,
+      "sha256": "5A8BC0B0C051A79FFAC0AF355A5A1779F40CBD82A37D421D793E094F317DC44B"
     },
     {
       "path": "native-source/variants/build-variants.ps1",
@@ -4128,13 +4128,13 @@
     },
     {
       "path": "native-source/variants/managed/dirty/ContactMotion.cs",
-      "bytes": 11745,
-      "sha256": "B2CDDBD85F68E17E0332BAE6D1AC4D9055601767D3BE7132E9FFAB1B0792E171"
+      "bytes": 11849,
+      "sha256": "8E2E1A286414C08C7944EF0297F52EB9C5F5E69ADB644764574CC2B093A034B4"
     },
     {
       "path": "native-source/variants/managed/dirty/ContactPatchMath.cs",
-      "bytes": 15601,
-      "sha256": "547360CDC26A8FFCE9E4B2C1C907161CF3D282E22FBEF0CDCCC25456D81827FE"
+      "bytes": 18776,
+      "sha256": "8B95CEE7112627B299820B02C2F78764A2DA1E02CB2704D97A3F2AD0E31B5C92"
     },
     {
       "path": "native-source/variants/managed/dirty/ContactPressMath.cs",
@@ -4148,8 +4148,8 @@
     },
     {
       "path": "native-source/variants/managed/dirty/ContactRegions.cs",
-      "bytes": 10580,
-      "sha256": "90A595FF21CC2A0FD29D492FC33E763FE2B4DA79B0EF2154AB9CF51DCB552788"
+      "bytes": 10608,
+      "sha256": "828E63B08C765AC36EDA6D286E85FB9D27D114CA624440692EF0FE9203FB0132"
     },
     {
       "path": "native-source/variants/managed/dirty/ContactRuntime.cs",
@@ -4168,8 +4168,8 @@
     },
     {
       "path": "native-source/variants/managed/dirty/ContactSurfacePatch.cs",
-      "bytes": 26437,
-      "sha256": "B794031F378B8C5A3E39C76E95F2910BA7F66EDD7038A4FEC0998D60A2BEEA67"
+      "bytes": 26763,
+      "sha256": "0BD567FF58832B8B923550C19F9D5A6186A9480211B8BBCE86A0F5002D69295E"
     },
     {
       "path": "native-source/variants/managed/dirty/ContextActorContact.cs",
@@ -4527,6 +4527,26 @@
       "sha256": "E792683AAD310B5FD7D53A9B432AEB014C699C02235782782F4DF9A41A3FC687"
     },
     {
+      "path": "release/1.3.21-clean-package-manifest.json",
+      "bytes": 4574,
+      "sha256": "8A96E9BB1AFCAE181CB05445A55FB36137C1F9E7326B3D081C253D6483C0E0C6"
+    },
+    {
+      "path": "release/1.3.21-common-source-manifest.txt",
+      "bytes": 27008,
+      "sha256": "62301F383EC62905EEA6440B0D894C9EB5308B0D53C54CFDD28CD95F19C7F709"
+    },
+    {
+      "path": "release/1.3.21-dirty-package-manifest.json",
+      "bytes": 4574,
+      "sha256": "F9C6120E0FDFFAFB7E8061083D318FCF9478BAF25D30C84C82EC4240176E5ED4"
+    },
+    {
+      "path": "release/1.3.21-native-metadata.json",
+      "bytes": 616,
+      "sha256": "A85FF0232B931225947FADB4F7AF5179F2C1199B18A457A1C091C150AD58FAFB"
+    },
+    {
       "path": "release/1.3.3-Clean-native-proof.json",
       "bytes": 1968,
       "sha256": "BC9917E71B2371124425C905F758C604B37E951C03C9CDF7C6C495E9B7FC2547"
@@ -4754,12 +4774,12 @@
     {
       "path": "release/GF2VR-Clean-update.json",
       "bytes": 1170,
-      "sha256": "6C343C99B3215DF7CAC28320E84ACEB0CABB537C538F6B18A6F4101685CD04EF"
+      "sha256": "D6DEB06D16D3D81404A9374F16A6898C5D9346B9D845EF0D96BBCCA5021C29AA"
     },
     {
       "path": "release/GF2VR-Dirty-update.json",
       "bytes": 1170,
-      "sha256": "4AB74D71D52CCDE0DDC617553E67464552729CB933E3545997AB56A0485483E8"
+      "sha256": "DB629E721EB13402CCF25E12231F708B28C4CD94C7F3058481CFF9A964C451C1"
     },
     {
       "path": "release/GF2VR-update.json",
@@ -4908,8 +4928,8 @@
   "currentNativeSourceIdentity": {
     "algorithm": "GF2VR-COMMON-SOURCE-MANIFEST-V1",
     "commonCoreSha256": "62301F383EC62905EEA6440B0D894C9EB5308B0D53C54CFDD28CD95F19C7F709",
-    "manifest": "release/1.3.20-common-source-manifest.txt",
+    "manifest": "release/1.3.21-common-source-manifest.txt",
     "nativeBytesUnchanged": false,
-    "runtimeAcceptance": "CLEAN_AND_DIRTY_OFFLINE_LOGGING_AND_INSTALLER_TESTS_ONLY; GAME_AND_PHYSICAL_HMD_NOT_TESTED"
+    "runtimeAcceptance": "DIRTY_HAOPLAY_HOME_XR_TOOLKIT_120HZ_PERFORMANCE_MATCHING_PRE_RELEASE_CONTACT_BRIDGE; CLEAN_AND_DIRTY_OFFLINE_PACKAGE_TESTS; PHYSICAL_HMD_NOT_TESTED"
   }
 }

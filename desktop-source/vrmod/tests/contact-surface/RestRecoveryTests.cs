@@ -23,6 +23,15 @@ internal static class RestRecoveryTests
             var rest=new Vector3((float)random.NextDouble(),(float)random.NextDouble(),(float)random.NextDouble());
             var restNormal=new Vector3(.2f,.3f,.9f);
             Vector3 bakedPoint=ContactPatchMath.SkinPoint(skin,weight,rest);
+            var map=new ContactPatchMath.SkinInfluences(new[]{weight,weight});
+            var output=new Vector3[3];
+            map.Transform(skin,new[]{rest,restNormal},output,1);
+            Check((output[1]-bakedPoint).sqrMagnitude==0 &&
+                (output[2]-ContactPatchMath.SkinPoint(skin,weight,restNormal)).sqrMagnitude==0,
+                "packed influences preserve affine products and offsets");
+            map.Transform(future,new[]{rest,restNormal},output,0);
+            Check((output[0]-ContactPatchMath.SkinPoint(future,weight,rest)).sqrMagnitude==0,
+                "reuse weights with current pose");
             Vector3 bakedNormal=ContactPatchMath.SkinNormal(normals,weight,restNormal);
             Check(ContactPatchMath.RecoverRest(skin,normals,weight,bakedPoint,bakedNormal,out var recovered,out var recoveredNormal,out float error),"recover from current baked pose");
             Check(Near(recovered,rest)&&Near(recoveredNormal,restNormal)&&error<.0001f,"matches independent known rest geometry");

@@ -196,11 +196,25 @@ namespace GF2.Private
             // Conservative slack for rounding at triangle boundaries, scaled
             // by the bounds of this patch. Ambiguous cases keep the full test.
             float slack=1e-5f*(1+minimum.magnitude+maximum.magnitude);
+            // A non-segment volume is bounded by its three corners and
+            // the core. Pad well beyond the 1e-6 barycentric tolerance.
+            float pad=slack*16;
+            Vector3 margin=new Vector3(pad,pad,pad), lo=hand-margin, hi=hand+margin;
             bool inside=false;
             for (int i=0;i<indexCount;i+=3) {
                 int ia=triangles[i], ib=triangles[i+1], ic=triangles[i+2];
                 Vector3 a=vertices[ia], b=vertices[ib], c=vertices[ic];
-                bool contains=!inside && Contains(a,b,c,hand,core);
+                bool contains=false;
+                if (!inside) {
+                    bool separated=!segment && (
+                        (core.x<lo.x && a.x<lo.x && b.x<lo.x && c.x<lo.x) ||
+                        (core.x>hi.x && a.x>hi.x && b.x>hi.x && c.x>hi.x) ||
+                        (core.y<lo.y && a.y<lo.y && b.y<lo.y && c.y<lo.y) ||
+                        (core.y>hi.y && a.y>hi.y && b.y>hi.y && c.y>hi.y) ||
+                        (core.z<lo.z && a.z<lo.z && b.z<lo.z && c.z<lo.z) ||
+                        (core.z>hi.z && a.z>hi.z && b.z>hi.z && c.z>hi.z));
+                    if (!separated) contains=Contains(a,b,c,hand,core);
+                }
                 // The convex hull of a surface triangle and a finite bone
                 // segment is the union of these five tetrahedra. It retains
                 // deep contact along the thigh axis without an infinite cone.
@@ -212,15 +226,23 @@ namespace GF2.Private
                     (a.y<lower.y && b.y<lower.y && c.y<lower.y) || (a.y>upper.y && b.y>upper.y && c.y>upper.y) ||
                     (a.z<lower.z && b.z<lower.z && c.z<lower.z) || (a.z>upper.z && b.z>upper.z && c.z>upper.z);
                 if (beyond && !contains) continue;
-                Vector3 cross=Vector3.Cross(b-a,c-a);
+                Vector3 candidate=default(Vector3);
+                float squared=Single.PositiveInfinity;
+                if (!beyond) {
+                    int edges;
+                    candidate=Closest(hand,a,b,c,out edges);
+                    float dx=hand.x-candidate.x, dy=hand.y-candidate.y, dz=hand.z-candidate.z;
+                    squared=dx*dx+dy*dy+dz*dz;
+                }
+                // Only a new nearest candidate or a possible interior hit
+                // needs the non-degenerate area test. Keep the first tied face.
+                if (!contains && !(squared<nearest)) continue;
+                float abx=b.x-a.x, aby=b.y-a.y, abz=b.z-a.z;
+                float acx=c.x-a.x, acy=c.y-a.y, acz=c.z-a.z;
+                Vector3 cross=new Vector3(aby*acz-abz*acy,abz*acx-abx*acz,abx*acy-aby*acx);
                 float length=cross.magnitude;
                 if (!ContactMotion.Finite(length) || length<=1e-12f) continue;
                 inside|=contains;
-                if (beyond) continue;
-                int edges;
-                Vector3 candidate=Closest(hand,a,b,c,out edges);
-                float dx=hand.x-candidate.x, dy=hand.y-candidate.y, dz=hand.z-candidate.z;
-                float squared=dx*dx+dy*dy+dz*dz;
                 if (!(squared<nearest)) continue;
                 best=i; nearest=squared; point=candidate; normal=cross/length;
                 float radius=(float)Math.Sqrt(nearest)+slack;
@@ -238,6 +260,45 @@ namespace GF2.Private
             if (inside) distance=-distance;
             penetration=handRadius-distance;
             return ContactMotion.Finite(penetration) && penetration>0;
+        }
+
+        // The weights and their order are fixed at bind time. Cache only
+        // their non-zero slots. Transforms and vertex positions remain live.
+        internal sealed class SkinInfluences
+        {
+            private struct Entry { internal int Bone; internal float Weight; }
+            private readonly Entry[] entries;
+            private readonly int[] ends;
+
+            internal SkinInfluences(BoneWeight[] weights)
+            {
+                int count=0;
+                entries=new Entry[weights.Length*4];
+                ends=new int[weights.Length];
+                for (int i=0;i<weights.Length;++i) {
+                    BoneWeight w=weights[i];
+                    if (w.weight0>0) entries[count++]=new Entry {Bone=w.boneIndex0, Weight=w.weight0};
+                    if (w.weight1>0) entries[count++]=new Entry {Bone=w.boneIndex1, Weight=w.weight1};
+                    if (w.weight2>0) entries[count++]=new Entry {Bone=w.boneIndex2, Weight=w.weight2};
+                    if (w.weight3>0) entries[count++]=new Entry {Bone=w.boneIndex3, Weight=w.weight3};
+                    ends[i]=count;
+                }
+            }
+
+            internal void Transform(Matrix4x4[] matrices, Vector3[] rest, Vector3[] output, int start)
+            {
+                int cursor=0;
+                for (int v=0;v<rest.Length;++v) {
+                    Vector3 result=default(Vector3);
+                    int end=ends[v];
+                    while (cursor<end) {
+                        Entry e=entries[cursor++];
+                        Vector3 p=matrices[e.Bone].MultiplyPoint3x4(rest[v]);
+                        result.x+=p.x*e.Weight; result.y+=p.y*e.Weight; result.z+=p.z*e.Weight;
+                    }
+                    output[start+v]=result;
+                }
+            }
         }
 
         internal static Vector3 SkinPoint(Matrix4x4[] matrices, BoneWeight weight, Vector3 point)

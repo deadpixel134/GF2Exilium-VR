@@ -71,8 +71,8 @@ namespace GF2.Private
         }
         internal static double Length(Vector3 v)
         {return Math.Sqrt((double)v.x*v.x+(double)v.y*v.y+(double)v.z*v.z);}
-        internal static bool Finite(float x) { return !Single.IsNaN(x)&&!Single.IsInfinity(x); }
-        internal static bool Finite(Vector3 v) { return Finite(v.x)&&Finite(v.y)&&Finite(v.z); }
+        internal static bool Finite(float x) { return x>=Single.MinValue && x<=Single.MaxValue; }
+        internal static bool Finite(Vector3 v) { return v.x>=Single.MinValue && v.x<=Single.MaxValue && v.y>=Single.MinValue && v.y<=Single.MaxValue && v.z>=Single.MinValue && v.z<=Single.MaxValue; }
         internal static bool Finite(Quaternion q) { return Finite(q.x)&&Finite(q.y)&&Finite(q.z)&&Finite(q.w); }
         internal static Vector3 Clamp(Vector3 v,float limit)
         {
