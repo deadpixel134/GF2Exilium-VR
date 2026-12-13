@@ -40,6 +40,7 @@ namespace GF2.Private
             internal Transform RegionStart, RegionEnd;
             internal Vector3 SegmentStart, SegmentFinish, Core;
             internal int Frame, RegionIndexCount;
+            internal bool Outside;
         }
         private sealed class ContactPatchSkin
         {
@@ -74,6 +75,7 @@ namespace GF2.Private
             ref Vector3 desired,ref Vector3 pressure,ref float penetration,ref int inside,int bit)
         {
             var patch=target.Surface.Patch;
+            if (patch.Outside) return;
             if (ContactPatchMath.Sample(patch.Vertices,patch.Normals,patch.Triangles,patch.Core,
                 new(-1,-1,-1),new(1,1,1),hand,.035f,out _,out _,out _)) inside|=bit;
         }
