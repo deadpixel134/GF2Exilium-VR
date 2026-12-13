@@ -44,6 +44,19 @@ internal static class RestRecoveryTests
         Check(!ContactPatchMath.RecoverRest(illConditioned,normalMatrices,one,expected,Vector3.up,out _,out _,out _),"ill-conditioned reconstruction rejected");
         Check(!ContactPatchMath.RecoverRest(reflected,normalMatrices,one,new(float.NaN,0,0),Vector3.up,out _,out _,out _),"nonfinite sample rejected");
         Check(!ContactPatchMath.RecoverRest(reflected,normalMatrices,one,expected,Vector3.zero,out _,out _,out _),"empty surface normal rejected");
+        var matrices=new[]{Matrix4x4.Translate(1,2,3),Matrix4x4.Scale(2,3,4),Matrix4x4.Scale(0,1,1)};
+        var pass=new ContactPatchMath.InversePass(matrices);
+        foreach (var w in new[]{one,one,new BoneWeight {boneIndex0=0,weight0=.9998f},half,one,
+                     new BoneWeight {boneIndex0=1,weight0=1},new BoneWeight {boneIndex0=2,weight0=1},one}) {
+            bool reference=ContactPatchMath.InverseSkin(matrices,w,out var expectedInverse);
+            bool actual=pass.Get(w,out var inverse);
+            Check(reference==actual,"inverse validity includes rigid, rounded, mixed and singular weights");
+            if (actual) for(int r=0;r<4;++r) for(int c=0;c<4;++c)
+                Check(inverse[r,c]==expectedInverse[r,c],"cached and independent inverse entries agree");
+        }
+        matrices[0]=Matrix4x4.Translate(3,4,5);
+        var next=new ContactPatchMath.InversePass(matrices);
+        Check(next.Get(one,out var fresh) && Near(fresh.MultiplyPoint3x4(new(3,4,5)),Vector3.zero),"new pose cannot see an old inverse");
         return checks;
     }
 }

@@ -8,6 +8,15 @@ namespace GF2.Private
         internal static int RunIndentationTests()
         {
             int checks=0;
+            var moving=new IndentSet(130);
+            foreach (int v in new[]{129,0,31,32,31,65,0,127}) moving.Add(v);
+            var order=new List<int>();
+            foreach (int v in moving) { order.Add(v); if ((v&1)!=0) moving.Add(v); }
+            Check(order.SequenceEqual(new[]{0,31,32,65,127,129}),"sparse updates deduplicate and preserve order across words");
+            order.Clear();
+            foreach (int v in moving) order.Add(v);
+            Check(order.SequenceEqual(new[]{31,65,127,129}),"relaxing vertices stay queued only for the next pass");
+            foreach (int v in moving) Check(false,"consumed set is empty");
             void Check(bool value,string label) {++checks;if(!value)throw new Exception(label);}
             Check(ContactSettings.Read(null,out var defaults) && defaults.FacePressMeters==.008f && defaults.ThighPressMeters==.006f,"user-selected face8mm and thigh6mm defaults");
             Check(ContactSurfaceMath.IncludeTriangle(2,.2f,.1f,0),"mixed Root/butt weights retain actual nonzero butt surface support");
@@ -56,6 +65,12 @@ namespace GF2.Private
             Vector4 tangent=owner.Owned.tangents[0];
             Check(Math.Abs(Vector3.Dot(owner.Owned.normals[0],new Vector3(tangent.x,tangent.y,tangent.z)))<1e-6f && tangent.w==1,"pressed normal/tangent frame preserves authored handedness");
             Vector3 singleGoal=owner.Goals[0];
+            Check(ContactPatchMath.Sample(patch.Vertices,patch.Normals,patch.Triangles,patch.Core,patch.Minimum,patch.Maximum,
+                contactLeft,contactSettings.HandRadius*contactHandScale,out var point,out var normal,out var depth),"pressure reference sample");
+            patch.LeftHit=new SurfaceHit {Hand=contactLeft,Radius=contactSettings.HandRadius*contactHandScale,Point=point,Normal=normal,Depth=depth};
+            patch.RightHit=new SurfaceHit {Hand=contactLeft,Radius=.001f,Point=point,Normal=normal,Depth=1};
+            ContactUpdateIndentations(1f/90,true);
+            Check((owner.Goals[0]-singleGoal).sqrMagnitude==0,"reused contact gives the same goal as a fresh sample");
             contactMask=3;contactRight=contactLeft;contactTargets[0].InsideMask=3;
             ContactUpdateIndentations(1f/90,true);
             Check((owner.Goals[0]-singleGoal).sqrMagnitude<1e-12f,"overlapping hands do not double local indentation");
@@ -78,7 +93,7 @@ namespace GF2.Private
             skin.SetBlendShapeWeight(0,75);ContactRefreshIndentBasis(owner);
             ContactSuspendIndentations();
             Check(skin.sharedMesh==source && skin.GetBlendShapeWeight(0)==75 && owner.Offsets[0].sqrMagnitude==0,"tracking/lifetime suspension restores borrowed mesh and live expression");
-            owner.Goals[0]=new(0,0,-.006f);ContactApplyIndentMesh(owner,1f/90);
+            ContactIndentGoal(owner,0,new(0,0,-.006f));ContactApplyIndentMesh(owner,1f/90);
             var external=new Mesh();skin.sharedMesh=external;ContactDisposeIndent(owner);contactIndentSkins.Clear();
             Check(skin.sharedMesh==external && owner.Owned==null,"external mesh replacement wins over restoration");
             var secondSkin=new SkinnedMeshRenderer {sharedMesh=source,bones=new[]{bone}};
@@ -87,9 +102,19 @@ namespace GF2.Private
             var third=new ContactIndentSkin {Skin=thirdSkin,Original=source,Bones=thirdSkin.bones};
             contactIndentSkins.Add(second);contactIndentSkins.Add(third);
             ContactBuildIndent(second);ContactBuildIndent(third);
-            second.Goals[0]=new(0,0,-.006f);ContactApplyIndentMesh(second,1f/90);
+            ContactIndentGoal(second,0,new(0,0,-.006f));ContactApplyIndentMesh(second,1f/90);
             Check(secondSkin.sharedMesh==second.Owned && thirdSkin.sharedMesh==source && second.Owned!=third.Owned,"shared actor asset has independent runtime mesh ownership");
-            third.Goals[0]=new(0,0,-.015f);ContactApplyIndentMesh(third,1f/90);
+            ContactIndentGoal(third,0,new(0,0,-.015f));ContactApplyIndentMesh(third,1f/90);
+            ContactIndentGoal(second,1,new(0,0,-.003f));
+            ContactApplyIndentMesh(second,1f/90);
+            Check(second.ChangedVertices==2,"two deformations on one triangle");
+            Vector3[] vs=second.Vertices, bs=second.BaseVertices;
+            var delta=Vector3.Cross(vs[1]-vs[0],vs[2]-vs[0]).normalized-Vector3.Cross(bs[1]-bs[0],bs[2]-bs[0]).normalized;
+            for(int i=0;i<3;++i)
+                Check(((second.BaseNormals[i]+delta).normalized-second.Normals[i]).sqrMagnitude==0,"shared triangle contributes exactly once to every neighbor");
+            Array.Clear(second.Goals);
+            for(int frame=0;frame<200 && second.ChangedVertices!=0;++frame) ContactApplyIndentMesh(second,1f/90);
+            Check(second.ChangedVertices==0 && second.Offsets.All(o=>o.sqrMagnitude==0),"all sparse offsets fully relaxed");
             ContactReleaseIndent(second);
             Check(secondSkin.sharedMesh==source && thirdSkin.sharedMesh==third.Owned,"restoring one actor never restores another actor mesh");
             ContactClearIndentations();
