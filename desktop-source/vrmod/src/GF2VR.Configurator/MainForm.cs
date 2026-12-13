@@ -290,7 +290,7 @@ internal sealed partial class MainForm : Form
     private void OpenLogs(object? sender, EventArgs e) => Run(() =>
     {
         if (store == null) throw new SettingsError("rootError");
-        string? folder = ExistingLogFolder(store.Root);
+        string? folder = smokeFolder == null ? FirstLaunchLogs.Folder(store.Root) : ExistingLogFolder(store.Root);
         if (folder == null)
         {
             logFolderClick = "missing"; SetStatus("logFolderMissing");
@@ -339,7 +339,13 @@ internal sealed partial class MainForm : Form
         UpdateState("updateIdle");
         Run(() =>
         {
-            var candidate = new SettingsStore(root, smokeFolder != null); candidate.Load(); LiveSettingsCoordinator.Recover(candidate); candidate.CaptureRuntimeBaseline();
+            var candidate = new SettingsStore(root, smokeFolder != null); candidate.Load(); LiveSettingsCoordinator.Recover(candidate);
+            if (smokeFolder == null && !candidate.IsRunning())
+            {
+                FirstLaunchLogs.Initialize(candidate);
+                candidate.Load();
+            }
+            candidate.CaptureRuntimeBaseline();
             // A damaged preference cannot replace valid runtime settings with defaults.
             string locale;
             try { locale = candidate.LoadLanguage(); } catch { locale = "ko"; }

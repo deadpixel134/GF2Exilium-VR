@@ -102,6 +102,10 @@ Contact visualization can be toggled in PC/VR settings and defaults OFF: cyan me
 
 ## 4. Change settings
 
+In **Diagnostics**, change **Automatically record logs** and select **Apply**. **Open log folder** creates the folder if it does not yet exist.
+
+Logging defaults to OFF. On first use, only installations without a cleanup record clear old log files from this mod and disable logging. Your choice persists across updates. Settings and screenshots are kept. If an earlier version recorded cleanup or a decision to keep logs, both your existing logs and your ON/OFF choice are preserved.
+
 Open settings from the installer, or run:
 
 ```text

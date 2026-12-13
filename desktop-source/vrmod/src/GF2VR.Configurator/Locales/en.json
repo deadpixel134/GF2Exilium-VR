@@ -148,7 +148,7 @@
   "contactHapticDurationError": "Vibration duration must be 0 or at least 1ns, representable as 64-bit nanoseconds. Enter the value in ms.",
   "diagnosticsTab": "Diagnostics",
   "loggingEnabled": "Automatically record logs",
-  "loggingHelp": "Default ON. Enabling records VR diagnostic logs that can grow over time. Press Apply to update the running game.",
+  "loggingHelp": "Default OFF. Enabling records VR diagnostic logs that can grow over time. Press Apply to update the running game.",
   "diagnosticsSummary": "Shared by Clean and Dirty. Enable when troubleshooting. The one-time upgrade cleanup preserves existing logs for users with logging ON.",
   "logFolder": "Log folder",
   "openLogFolder": "Open log folder",
