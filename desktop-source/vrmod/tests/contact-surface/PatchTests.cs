@@ -58,6 +58,41 @@ internal static class PatchTests
         if(normal.z<0) normal=normal*-1;
         var hand=point+normal*.01f;
         Check(ContactPatchMath.Sample(vertices,normals,indices,new(.01f,.01f,0),new(0,0,0),new(.04f,.03f,.09f),hand,.02f,out var picked,out _,out depth)&&Near(picked,point)&&Math.Abs(depth-.01f)<1e-6f,"surface contact independent of bone-center sphere fit");
+        CheckDeferredNormals();
         return checks;
+    }
+
+    private static void CheckDeferredNormals()
+    {
+        // The first triangle produces a tentative closest point. The second
+        // wins despite its reversed winding. Only the winner needs normals.
+        Vector3[] points={new(0,0,-.2f),new(1,0,-.2f),new(0,1,-.2f),
+                          Vector3.zero,Vector3.right,Vector3.up};
+        int[] indices={0,1,2,5,4,3};
+        var normals=Enumerable.Repeat(Vector3.forward,6).ToArray();
+        var visits=new List<int>();
+        Vector3 Lookup(int i) { visits.Add(i); return normals[i]; }
+        Vector3 center=new(.25f,.25f,-.4f), lo=new(0,0,-.4f), hi=new(1,1,.2f);
+        void Compare(Vector3 hand, bool sample)
+        {
+            visits.Clear();
+            bool eager=ContactPatchMath.Sample(points,normals,indices,center,lo,hi,hand,.035f,
+                out var p0,out var n0,out var d0);
+            bool deferred=ContactPatchMath.SampleDeferred(points,Lookup,indices,center,lo,hi,hand,.035f,
+                out var p1,out var n1,out var d1);
+            Check(eager==deferred && (p0-p1).sqrMagnitude==0 && (n0-n1).sqrMagnitude==0 && d0==d1,
+                "deferred orientation preserves hit, closest point, direction and depth");
+            Check(sample?visits.SequenceEqual(new[]{5,4,3}):visits.Count==0,
+                "only the closest triangle supplies normals");
+        }
+        Compare(new(.2f,.2f,.02f),true);
+        Compare(new(.2f,.2f,.075f),true); // closest point still available on a miss
+        Compare(new(.2f,.2f,-.05f),true);
+        for(int i=3;i<6;++i) normals[i]=Vector3.forward*-1;
+        Compare(new(.2f,.2f,.02f),true); // use the current pose
+        Compare(new(.2f,.2f,2),false);
+        Compare(new(float.NaN,0,0),false);
+        indices=new[]{0,0,0,1,1,1};
+        Compare(new(.2f,.2f,0),false);
     }
 }

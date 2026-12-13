@@ -2,6 +2,15 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.19
+
+- For chest and buttock contact, Dirty finds the closest triangle first and computes surface normals at just its three vertices. It falls back to the full calculation if the fast path cannot be used safely. Contact range and physics settings are unchanged.
+- We compared the v1.3.18 and v1.3.19 Dirty packages on the HAOPLAY home screen with Springfield. Figures estimate fresh stereo pairs per second, excluding repeated submissions.
+- Both sides of the chest 75.88 → 76.97, both sides of the buttocks 50.95 → 56.47, chest and buttocks together 51.04 → 60.00, near the buttocks without contact 46.72 → 51.30.
+- One hand on the face 53.53 → 52.34, both hands away 84.39 → 85.98, after release 85.83 → 86.82.
+- One interval per condition on one PC using XR-Toolkit at a simulated 90 Hz and 2064×2208 per eye. A separate instrumented run checked contact detection in all seven conditions. Small changes may be measurement noise. Physical headset performance, vibration and motion quality were outside this test.
+- Clean gets a version and packaging update only. Keep your existing flavor when updating.
+
 ## 1.3.18
 
 - Dirty reduces repeated surface calculations as hands approach or touch the character. It reuses bone transforms when facial expressions change and updates the parts of the mesh affected by pressure. Contact range and physics settings are unchanged.

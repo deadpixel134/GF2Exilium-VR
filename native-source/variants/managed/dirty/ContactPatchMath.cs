@@ -164,20 +164,28 @@ namespace GF2.Private
             Vector3 core, Vector3 minimum, Vector3 maximum, Vector3 hand, float handRadius,
             out Vector3 point, out Vector3 normal, out float penetration)
         {
-            return SampleVolume(vertices,normals,triangles,indexCount,core,core,false,minimum,maximum,hand,handRadius,out point,out normal,out penetration);
+            return SampleVolume(vertices,normals,triangles,indexCount,core,core,false,minimum,maximum,hand,handRadius,out point,out normal,out penetration,null);
+        }
+
+        internal static bool SampleDeferred(Vector3[] vertices, Func<int,Vector3> lookup, int[] triangles,
+            Vector3 core, Vector3 minimum, Vector3 maximum, Vector3 hand, float handRadius,
+            out Vector3 point, out Vector3 normal, out float penetration)
+        {
+            return SampleVolume(vertices,null,triangles,triangles.Length,core,core,false,minimum,maximum,hand,handRadius,out point,out normal,out penetration,lookup);
         }
 
         internal static bool SampleSegment(Vector3[] vertices, Vector3[] normals, int[] triangles, int indexCount,
             Vector3 start, Vector3 end, Vector3 minimum, Vector3 maximum, Vector3 hand, float handRadius,
             out Vector3 point, out Vector3 normal, out float penetration)
         {
-            return SampleVolume(vertices,normals,triangles,indexCount,start,end,true,minimum,maximum,hand,handRadius,out point,out normal,out penetration);
+            return SampleVolume(vertices,normals,triangles,indexCount,start,end,true,minimum,maximum,hand,handRadius,out point,out normal,out penetration,null);
         }
 
         private static bool SampleVolume(Vector3[] vertices, Vector3[] normals, int[] triangles, int indexCount,
             Vector3 core, Vector3 end, bool segment, Vector3 minimum, Vector3 maximum, Vector3 hand, float handRadius,
-            out Vector3 point, out Vector3 normal, out float penetration)
+            out Vector3 point, out Vector3 normal, out float penetration, Func<int,Vector3> lookup)
         {
+            int best=-1;
             point=normal=Vector3.zero; penetration=0;
             if (!ContactMotion.Finite(hand) || !ContactMotion.Finite(core) || (segment && !ContactMotion.Finite(end)) || !ContactMotion.Finite(handRadius) || handRadius<0 ||
                 hand.x<minimum.x-handRadius || hand.y<minimum.y-handRadius || hand.z<minimum.z-handRadius ||
@@ -214,14 +222,15 @@ namespace GF2.Private
                 float dx=hand.x-candidate.x, dy=hand.y-candidate.y, dz=hand.z-candidate.z;
                 float squared=dx*dx+dy*dy+dz*dz;
                 if (!(squared<nearest)) continue;
-                Vector3 outward=cross/length;
-                if (Vector3.Dot(outward,normals[ia]+normals[ib]+normals[ic])<0) outward=outward*-1;
-                nearest=squared; point=candidate; normal=outward;
+                best=i; nearest=squared; point=candidate; normal=cross/length;
                 float radius=(float)Math.Sqrt(nearest)+slack;
                 lower=new Vector3(hand.x-radius,hand.y-radius,hand.z-radius);
                 upper=new Vector3(hand.x+radius,hand.y+radius,hand.z+radius);
             }
             if (!ContactMotion.Finite(nearest)) return false;
+            int u=triangles[best], v=triangles[best+1], w=triangles[best+2];
+            Vector3 direction=lookup==null?normals[u]+normals[v]+normals[w]:lookup(u)+lookup(v)+lookup(w);
+            if (Vector3.Dot(normal,direction)<0) normal=normal*-1;
             float distance=(float)Math.Sqrt(nearest);
             // A nearby open seam or inner clothing layer must not turn a
             // contained hand into separation. Outside the closed finite volume,
