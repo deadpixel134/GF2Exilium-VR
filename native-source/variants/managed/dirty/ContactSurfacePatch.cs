@@ -13,6 +13,8 @@ namespace GF2.Private
             internal Transform[] Bones, ContactAncestors;
             internal Matrix4x4[] BindPoses, Matrices, NormalMatrices;
             internal bool[] Used;
+            internal Vector3[] BoxLow, BoxHigh;
+            internal float WeightError;
             internal Vector3[] RestVertices, RestNormals;
             internal BoneWeight[] Weights;
             internal SkinnedMeshRenderer DynamicSkin;
@@ -32,6 +34,7 @@ namespace GF2.Private
             internal Mesh DisplayMesh;
             internal bool DisplayFault;
             internal int Frame=-1;
+            internal bool Outside;
             internal int Region, RegionIndexCount;
             internal Transform RegionStart, RegionEnd;
             internal Vector3 SegmentStart, SegmentFinish;
@@ -183,6 +186,7 @@ namespace GF2.Private
                         data.RestVertices[v]=restPoint; data.RestNormals[v]=restNormal;
                         ++surface.PatchRecoveredVertices;
                     }
+                    if (target.Region!=3) BuildInfluenceBoxes(data);
                     batches.Add(data);
                     if (target.Region==3) {
                         data.DynamicSkin=source.Skin; data.DynamicSource=mesh;
@@ -223,6 +227,74 @@ namespace GF2.Private
             }
         }
 
+        // Each weighted vertex lies in the hull of its current bone transforms.
+        // Cache the rest-space envelope per influence, never a previous pose.
+        private static void AddInfluence(ContactPatchSkin s,int b,float weight,Vector3 point)
+        {
+            if (weight<=0) return;
+            s.BoxLow[b]=Vector3.Min(s.BoxLow[b],point);
+            s.BoxHigh[b]=Vector3.Max(s.BoxHigh[b],point);
+        }
+
+        private static void BuildInfluenceBoxes(ContactPatchSkin s)
+        {
+            int n=s.Bones.Length;
+            s.BoxLow=new Vector3[n]; s.BoxHigh=new Vector3[n];
+            for (int i=0;i<n;++i) {
+                s.BoxLow[i]=new Vector3(float.MaxValue,float.MaxValue,float.MaxValue);
+                s.BoxHigh[i]=-s.BoxLow[i];
+            }
+            for (int i=0;i<s.RestVertices.Length;++i) {
+                BoneWeight w=s.Weights[i]; Vector3 p=s.RestVertices[i];
+                AddInfluence(s,w.boneIndex0,w.weight0,p);
+                AddInfluence(s,w.boneIndex1,w.weight1,p);
+                AddInfluence(s,w.boneIndex2,w.weight2,p);
+                AddInfluence(s,w.boneIndex3,w.weight3,p);
+                s.WeightError=Math.Max(s.WeightError,Math.Abs(w.weight0+w.weight1+w.weight2+w.weight3-1));
+            }
+        }
+
+        private static bool OutsideBox(Vector3 p,Vector3 low,Vector3 high)
+        {
+            return Finite(p) && (p.x<low.x || p.y<low.y || p.z<low.z ||
+                                p.x>high.x || p.y>high.y || p.z>high.z);
+        }
+
+        private static bool OutsideInfluences(ContactPatch patch,Vector3 core)
+        {
+            if (contactSettings.ShowContactLocations || patch.Region==3 || !Finite(core)) return false;
+            Vector3 lo=core,hi=core;
+            if (patch.RegionVertices!=null) {
+                if (patch.RegionStart==null || patch.RegionEnd==null) return false;
+                Vector3 a=patch.RegionStart.position,b=patch.RegionEnd.position;
+                if (!Finite(a) || !Finite(b)) return false;
+                lo=Vector3.Min(lo,Vector3.Min(a,b)); hi=Vector3.Max(hi,Vector3.Max(a,b));
+            }
+            float padding=contactSettings.HandRadius*contactHandScale;
+            if (!Finite(padding) || padding<=0) return false;
+            foreach (ContactPatchSkin s in patch.Skins) {
+                if (s.BoxLow==null || !Finite(s.WeightError) || s.WeightError>.01f) return false;
+                for (int i=0;i<s.Used.Length;++i) if (s.Used[i]) {
+                    Matrix4x4 m=s.Matrices[i];
+                    Vector3 c=(s.BoxHigh[i]+s.BoxLow[i])*.5f;
+                    Vector3 r=(s.BoxHigh[i]-s.BoxLow[i])*.5f;
+                    Vector3 center=m.MultiplyPoint3x4(c);
+                    Vector3 extent=new Vector3(
+                        Math.Abs(m.m00)*r.x+Math.Abs(m.m01)*r.y+Math.Abs(m.m02)*r.z,
+                        Math.Abs(m.m10)*r.x+Math.Abs(m.m11)*r.y+Math.Abs(m.m12)*r.z,
+                        Math.Abs(m.m20)*r.x+Math.Abs(m.m21)*r.y+Math.Abs(m.m22)*r.z);
+                    float slack=(center.magnitude+extent.magnitude)*(s.WeightError+.0001f)+.001f;
+                    if (!Finite(slack) || r.x<0 || r.y<0 || r.z<0) return false;
+                    extent+=Vector3.one*slack;
+                    lo=Vector3.Min(lo,center-extent); hi=Vector3.Max(hi,center+extent);
+                }
+            }
+            lo-=Vector3.one*padding; hi+=Vector3.one*padding;
+            return Finite(lo) && Finite(hi) &&
+                ((contactMask&1)==0 || OutsideBox(contactLeft,lo,hi)) &&
+                ((contactMask&2)==0 || OutsideBox(contactRight,lo,hi));
+        }
+
         private static bool ContactUpdatePatch(ContactPatch patch, Vector3 core)
         {
             if (!ContactSettings.DetectionOnly(patch.Region)) return ContactUpdatePatchGeometry(patch,core);
@@ -256,6 +328,11 @@ namespace GF2.Private
                     if (!ContactFiniteMatrix(matrix) || !Finite(matrix.determinant) || matrix.determinant==0) return false;
                     skin.Matrices[b]=matrix; skin.NormalMatrices[b]=matrix.inverse.transpose;
                 }
+            }
+            patch.Outside=OutsideInfluences(patch,core);
+            if (patch.Outside) return true;
+            foreach (ContactPatchSkin skin in patch.Skins) {
+                if (skin.DynamicSkin!=null) continue;
                 for (int v=0;v<skin.RestVertices.Length;++v) {
                     Vector3 position=ContactPatchMath.SkinPoint(skin.Matrices,skin.Weights[v],skin.RestVertices[v]);
                     Vector3 normal=ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
@@ -292,6 +369,7 @@ namespace GF2.Private
             ref Vector3 desired, ref Vector3 pressure, ref float penetration, ref int inside, int bit)
         {
             ContactPatch patch=target.Surface.Patch;
+            if (patch.Outside) return;
             Vector3 point, normal; float depth;
             bool clipped=patch.RegionVertices!=null;
             float handRadius=contactSettings.HandRadius*contactHandScale;

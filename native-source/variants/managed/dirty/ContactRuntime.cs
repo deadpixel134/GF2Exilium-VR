@@ -271,7 +271,7 @@ namespace GF2.Private
                         target.SurfaceState=2; contactHapticValid=0;
                         target.UnobservedMask|=target.InsideMask;
                         target.InsideMask=0; target.HandTicket=-1;
-                    } else {
+                    } else if (!target.Surface.Patch.Outside) {
                         target.ContactPosition=(target.Surface.Patch.Minimum+target.Surface.Patch.Maximum)*.5f;
                         ContactPatch patch=target.Surface.Patch;
                         target.ContactPoint=patch.RegionVertices!=null?patch.RegionVertices[0]:patch.Vertices[patch.Triangles[0]];

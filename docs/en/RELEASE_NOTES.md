@@ -2,6 +2,13 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.17
+
+- Dirty skips detailed surface calculations when both hands are safely out of range. The full calculation still runs nearby or when a reliable bound is unavailable.
+- In the HAOPLAY 3D lobby, XR-Toolkit measured 36.64 → 72.82 fresh stereo pairs/s at a simulated 90 Hz and 36.09 → 92.36 at 120 Hz, comparing v1.3.16 with v1.3.17.
+- These figures exclude repeated submissions. They cover one PC at 2064×2208 per eye. Physical headset performance and close interactions were not tested.
+- Clean receives a version and packaging update. The performance change applies only to Dirty. Keep your current flavor when updating.
+
 ## 1.3.16
 
 - Updates can be downloaded on slow connections. The three-minute total limit is gone; the download stops only when nothing arrives for 60 seconds.

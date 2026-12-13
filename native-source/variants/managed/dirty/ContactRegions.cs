@@ -80,7 +80,8 @@ namespace GF2.Private
         {
             ContactTarget target=contactTargets[index];
             if (target.SurfaceState!=5 || target.ContactFrame!=Time.frameCount ||
-                target.Surface==null || target.Surface.Patch==null || target.Surface.Patch.Frame!=Time.frameCount) {
+                target.Surface==null || target.Surface.Patch==null ||
+                (!target.Surface.Patch.Outside && target.Surface.Patch.Frame!=Time.frameCount)) {
                 target.UnobservedMask|=target.InsideMask;
                 contactHapticValid&=~target.UnobservedMask;
                 target.InsideMask=0; target.HandTicket=-1;
