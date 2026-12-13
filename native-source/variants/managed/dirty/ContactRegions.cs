@@ -117,7 +117,7 @@ namespace GF2.Private
                 int index=skin.SampleIndices[v];
                 Vector3 point=world.MultiplyPoint3x4(skin.SampledVertices[index]);
                 Vector3 normal=normalWorld.MultiplyVector(skin.SampledNormals[index]);
-                if (!Finite(point) || !Finite(normal) || normal.sqrMagnitude<1e-12f) return false;
+                if (!ContactMotion.Finite(point) || !ContactMotion.Finite(normal) || normal.sqrMagnitude<1e-12f) return false;
                 patch.Vertices[skin.Start+v]=point; patch.Normals[skin.Start+v]=normal;
                 IncludeRegionPoint(ref minimum,ref maximum,point);
             }

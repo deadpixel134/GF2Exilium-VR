@@ -2,6 +2,13 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.21
+
+- Dirty reduces repeated vertex and surface calculations near the character. Hand range, physics update frequency and eye resolution are unchanged. Clean receives only a version and package refresh. Choose the ZIP for your existing variant.
+- In the HAOPLAY Springfield home, v1.3.20 and a pre-release build with this Dirty contact code delivered **51.55 → 62.66** new stereo pairs/s with hands near the hips without contact. A repeat run reached **62.22**.
+- Face 53.11 → 59.03, both sides of the chest 79.12 → 83.01, both hips 56.80 → 64.93, both hands far away 96.57 → 99.57 pairs/s.
+- Estimates use timestamps every 100 new stereo submissions in XR-Toolkit at a virtual 120 Hz, 2064×2208 per eye, RTX 5070 Ti. This test excluded physical headset display rates, haptics and motion quality.
+
 ## 1.3.19
 
 - For chest and buttock contact, Dirty finds the closest triangle first and computes surface normals at just its three vertices. It falls back to the full calculation if the fast path cannot be used safely. Contact range and physics settings are unchanged.

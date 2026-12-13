@@ -17,6 +17,7 @@ namespace GF2.Private
             internal float WeightError;
             internal Vector3[] RestVertices, RestNormals;
             internal BoneWeight[] Weights;
+            internal ContactPatchMath.SkinInfluences Influences;
             internal SkinnedMeshRenderer DynamicSkin;
             internal SkinnedMeshRenderer SourceSkin;
             internal Mesh DynamicSource, Snapshot;
@@ -200,7 +201,10 @@ namespace GF2.Private
                         data.BoundedNormals&=restNormal.sqrMagnitude<1e20f;
                         ++surface.PatchRecoveredVertices;
                     }
-                    if (target.Region!=3) BuildInfluenceBoxes(data);
+                    if (target.Region!=3) {
+                        BuildInfluenceBoxes(data);
+                        data.Influences=new ContactPatchMath.SkinInfluences(data.Weights);
+                    }
                     batches.Add(data);
                     if (target.Region==3) {
                         data.DynamicSkin=source.Skin; data.DynamicSource=mesh;
@@ -358,10 +362,11 @@ namespace GF2.Private
             if (patch.Outside) return true;
             foreach (ContactPatchSkin skin in patch.Skins) {
                 if (skin.DynamicSkin!=null) continue;
+                if (skin.Influences==null) skin.Influences=new ContactPatchMath.SkinInfluences(skin.Weights);
+                skin.Influences.Transform(skin.Matrices,skin.RestVertices,patch.Vertices,skin.Start);
                 for (int v=0;v<skin.RestVertices.Length;++v) {
-                    Vector3 position=ContactPatchMath.SkinPoint(skin.Matrices,skin.Weights[v],skin.RestVertices[v]);
-                    if (!Finite(position)) return false;
-                    patch.Vertices[skin.Start+v]=position;
+                    Vector3 position=patch.Vertices[skin.Start+v];
+                    if (!ContactMotion.Finite(position)) return false;
                     if (!patch.DeferNormals) {
                         Vector3 normal=ContactPatchMath.SkinNormal(skin.NormalMatrices,skin.Weights[v],skin.RestNormals[v]);
                         if (!Finite(normal)) return false;
