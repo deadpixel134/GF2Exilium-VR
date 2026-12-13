@@ -6,9 +6,12 @@
 unsigned gf2vr_runtime_logging_enabled;
 __declspec(dllimport) BOOL WINAPI ReadFile(HANDLE,void *,DWORD,DWORD *,void *);
 __declspec(dllimport) BOOL WINAPI CreateDirectoryW(const unsigned short *,void *);
+#include "runtime_log_migration.h"
+unsigned gf2vr_log_policy_ready;
 static void gf2vr_logging_initialize(void){
  DWORD saved=GetLastError();unsigned value=0;
- if(gf2vr_paths.ready){
+ if(gf2vr_paths.ready && log_first_use()){
+  gf2vr_log_policy_ready=1;
   HANDLE file=CreateFileW(GF2VR_CONTROLLER_FACE_CONFIG_PATH,0x80000000u,7,0,3,128,0);
   if(file!=INVALID_HANDLE_VALUE){
    static char text[4097];DWORD length=0;BOOL ok=ReadFile(file,text,sizeof(text),&length,0);CloseHandle(file);

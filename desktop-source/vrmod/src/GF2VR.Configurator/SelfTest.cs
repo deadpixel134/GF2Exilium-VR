@@ -171,6 +171,40 @@ internal static partial class SelfTest
         Reject(() => SettingsStore.FindRoot([tools]), "ambiguous ancestor layout");
     }
 
+    private static void LoggingHistoryChecks(string fixture)
+    {
+        foreach (string decision in new[] { "preserved-logging-on", "fresh-install", "cleanup-attempted", "none" })
+        {
+            string root = Path.Combine(fixture, "history-" + decision);
+            string game = Path.Combine(root, "GF2 Game");
+            Directory.CreateDirectory(game);
+            File.Copy(Path.Combine(fixture, "GF2 Game", "GF2_Exilium.exe"), Path.Combine(game, "GF2_Exilium.exe"));
+            var store = new SettingsStore(root, testFixture: true);
+            string dir = Path.Combine(root, "vrmod", "config");
+            Directory.CreateDirectory(dir);
+            string prefs = Path.Combine(dir, "controller_input.json");
+            const string original = "{\"schemaVersion\":1,\"diagnostics\":{\"loggingEnabled\":true}}";
+            File.WriteAllText(prefs, original);
+            if (decision != "none")
+            {
+                string old = Path.Combine(root, "vrmod", "installer", "migrations");
+                Directory.CreateDirectory(old);
+                File.WriteAllText(Path.Combine(old, "runtime-logs-115.json"), JsonSerializer.Serialize(new
+                    { schemaVersion = 1, product = "GF2VR", migration = "runtime-logs-115", decision }));
+            }
+            string log = Path.Combine(FirstLaunchLogs.Folder(root), "GF2VR-CLEAN-TEST.jsonl");
+            File.WriteAllText(log, "keep");
+            FirstLaunchLogs.Initialize(store);
+            Assert(File.ReadAllText(prefs) == (decision == "none" ? original.Replace("true", "false") : original),
+                "history choice " + decision);
+            Assert(decision == "none" ? !File.Exists(log) : File.ReadAllText(log) == "keep", "history logs " + decision);
+            File.WriteAllText(prefs, original);
+            File.WriteAllText(log, "new");
+            FirstLaunchLogs.Initialize(store);
+            Assert(File.ReadAllText(prefs) == original && File.ReadAllText(log) == "new", "no repeat " + decision);
+        }
+    }
+
     internal static int Run()
     {
         Texts.Verify();
@@ -180,6 +214,7 @@ internal static partial class SelfTest
         Directory.CreateDirectory(Path.Combine(root, "GF2 Game"));
         File.WriteAllText(Path.Combine(root, "GF2 Game", "GF2_Exilium.exe"), "INERT SETTINGS TEST FIXTURE; NEVER EXECUTE");
         RootLayoutChecks(root);
+        LoggingHistoryChecks(root);
         var store = new SettingsStore(root, testFixture: true); store.Load();
         Reject(() => new SettingsStore(root), "unknown deployed runtime cannot expose active configuration");
         Assert(!Directory.Exists(Path.Combine(root, "vrmod", "config")), "load created configuration");

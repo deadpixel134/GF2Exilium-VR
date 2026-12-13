@@ -148,7 +148,7 @@
   "contactHapticDurationError": "振动时长须为 0 或至少 1ns，且可表示为 64 位纳秒。请输入 ms。",
   "diagnosticsTab": "诊断",
   "loggingEnabled": "自动记录日志",
-  "loggingHelp": "默认开启。开启将记录 VR 诊断日志，文件可能持续增大。点击应用即可在运行中生效。",
+  "loggingHelp": "默认关闭。开启将记录 VR 诊断日志，文件可能持续增大。点击应用即可在运行中生效。",
   "diagnosticsSummary": "Clean 和 Dirty 共用，排查问题时启用。一次性升级清理会保留已启用日志用户的现有日志。",
   "logFolder": "日志文件夹",
   "openLogFolder": "打开日志文件夹",

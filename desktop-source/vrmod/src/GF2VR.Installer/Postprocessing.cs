@@ -60,8 +60,7 @@ internal sealed partial class InstallationEngine
                         }
                         break;
                     case "logCleanup":
-                        string cleanup = RuntimeLogCleanup.Apply(state.Root, state.CleanupUpgrade);
-                        if (cleanup is "preserved-settings-busy" or "preserved-unsafe-or-unavailable") throw new InstallError("postprocessPending");
+                        // Automatic cleanup runs on the first game or configurator launch.
                         break;
                     case "settingsProtection":
                         state = state with { SettingsWarning = UserSettings.Apply(state.Root, state.TransactionId, state.Operation, state.CreateDefaults).Warning }; break;

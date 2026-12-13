@@ -4,7 +4,7 @@
 
 [Home](../../README.md)
 
-When you report a problem, attaching the VR mod's diagnostic log helps a lot in finding the cause. Logging is off by default, so turn it on with the steps below, run into the problem again, and then send the file.
+When you report a problem, attaching the VR mod's diagnostic log helps a lot in finding the cause. Logging is off by default, so turn it on with the steps below, run into the problem again, and then send the file. If an earlier version recorded cleanup or a decision to keep logs, both your existing logs and your ON/OFF choice are preserved.
 
 ## 1. Turn on logging
 
@@ -21,7 +21,7 @@ When you report a problem, attaching the VR mod's diagnostic log helps a lot in 
 
 ## 3. Open the log folder
 
-- **From 1.3.3:** on the **Diagnostics** tab of the settings program, press **Open log folder** to open it in File Explorer. The location is shown below the button. If no log has been created yet, a message explains what to do.
+- In **Diagnostics**, change **Automatically record logs** and select **Apply**. **Open log folder** creates the folder if it does not yet exist.
 - **Open it yourself:** it is the `vrmod\logs\bootstrap` folder under the path shown in **Game folder** at the top of the settings program.
   - If `GF2_Exilium.exe` is directly in the game folder (as in the Steam version), it is `<game folder>\vrmod\logs\bootstrap`.
   - If `GF2_Exilium.exe` is inside a `GF2 Game` folder (as in the Haoplay version), it is `vrmod\logs\bootstrap` under the parent folder of `GF2 Game`.
