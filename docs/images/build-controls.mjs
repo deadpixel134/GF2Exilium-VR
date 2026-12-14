@@ -15,7 +15,7 @@ const text = {
     normalLeft: [
       ['스틱', '기울이기: VR 시점 이동', '누르기: 원본 카메라 기준 위치로 복귀'],
       ['X · Y', '일반 모드: 별도 할당 없음'],
-      ['옆면 Grip', '짧게 눌렀다 놓기: 보조패널', '1초 누르기: VR 설정 / 돌아가기'],
+      ['옆면 Grip', '짧게 눌렀다 놓기: 보조패널', '0.8초 누르기: VR 설정 / 돌아가기'],
       ['검지 Trigger', '누르고 있는 동안 게임 조작 모드', '게임 조작 안내 ②: WASD · F · Escape']
     ],
     normalRight: [
@@ -47,7 +47,7 @@ const text = {
     normalLeft: [
       ['Thumbstick', 'Tilt: move the VR viewpoint', 'Press: return to source-camera reference'],
       ['X · Y', 'Normal mode: no additional binding'],
-      ['Side Grip', 'Tap and release: auxiliary panel', 'Hold 1 second: VR settings / return'],
+      ['Side Grip', 'Tap and release: auxiliary panel', 'Hold 0.8 seconds: VR settings / return'],
       ['Index Trigger', 'Hold: game-input mode', 'See guide ② for WASD · F · Escape']
     ],
     normalRight: [
@@ -79,7 +79,7 @@ const text = {
     normalLeft: [
       ['スティック', '傾ける：VR視点の移動', '押し込む：元カメラの基準位置へ'],
       ['X · Y', '通常モード：追加の割り当てなし'],
-      ['側面Grip', '短く押して離す：補助パネル', '1秒長押し：VR設定 / 戻る'],
+      ['側面Grip', '短く押して離す：補助パネル', '0.8秒長押し：VR設定 / 戻る'],
       ['人差し指Trigger', '押している間：ゲーム操作モード', 'WASD・F・Escapeは図②を参照']
     ],
     normalRight: [
@@ -111,7 +111,7 @@ const text = {
     normalLeft: [
       ['摇杆', '倾斜：移动VR视点', '按下：返回原相机参考位置'],
       ['X · Y', '普通模式：无额外绑定'],
-      ['侧面Grip', '短按并松开：辅助面板', '按住1秒：VR设置 / 返回'],
+      ['侧面Grip', '短按并松开：辅助面板', '按住0.8秒：VR设置 / 返回'],
       ['食指Trigger', '按住：游戏输入模式', 'WASD、F、Escape请参见图②']
     ],
     normalRight: [

@@ -11,7 +11,7 @@ static unsigned live_settings_gesture_step(LiveSettingsGesture *s,unsigned valid
     if(down&&!s->down){s->since=now;s->fired=0;s->down=1;return LSG_NONE;}
     if(s->down&&now<s->since){live_settings_gesture_reset(s);return LSG_NONE;}
     unsigned result=LSG_NONE;
-    if(s->down&&!s->fired&&now-s->since>=1000){s->fired=1;result=LSG_LONG;}
+    if(s->down&&!s->fired&&now-s->since>=800){s->fired=1;result=LSG_LONG;}
     if(!down&&s->down){if(!s->fired)result=LSG_SHORT;s->down=s->fired=0;s->since=0;}
     return result;
 }
