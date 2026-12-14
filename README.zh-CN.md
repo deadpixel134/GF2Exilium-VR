@@ -10,6 +10,8 @@ Arca Live VR 社区: [VR 社区](https://arca.live/b/vrshits)<br>
 
 [下载发布版本](https://github.com/deadpixel134/GF2Exilium-VR/releases) · [详细安装指南](docs/zh-CN/INSTALLATION.md) · [详细操作指南](docs/zh-CN/USAGE.md)
 
+安装程序和设置应用首次启动时使用 Windows 显示语言。如果不支持该语言，则使用英语。手动选择的语言仅对本模组生效，更新后仍会保留。 重新打开 VR 设置面板即可看到最新选择的语言。
+
 ## 准备与支持环境
 
 - 可正常运行GF2 Exilium **Haoplay版或Steam版**的Windows x64 PC。不包含游戏本体。

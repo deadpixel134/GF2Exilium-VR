@@ -173,9 +173,9 @@ internal static class SelfTest
             InstallerText.SavePreference(root, lang); Assert(InstallerText.LoadPreference(root) == lang, "locale persistence " + lang);
             InstallerText.Language = lang; Assert(InstallerText.Get("installed").Length > 0, "packaged locale " + lang);
         }
-        string preference = Paths.Contained(root, "vrmod/config/installer-ui.json");
+        string preference = Paths.Contained(root, "vrmod/config/configurator.json");
         File.WriteAllText(preference, "{\"schemaVersion\":1,\"language\":\"future\",\"retain\":42}");
-        Assert(InstallerText.LoadPreference(root) == "ko", "locale fallback"); InstallerText.SavePreference(root, "ja");
+        Assert(InstallerText.LoadPreference(root) == "en", "locale fallback"); InstallerText.SavePreference(root, "ja");
         Assert(JsonNode.Parse(File.ReadAllText(preference))!["retain"]!.GetValue<int>() == 42, "preference preservation");
         byte[] preferenceFuture = Encoding.UTF8.GetBytes("{\"schemaVersion\":2,\"language\":\"ko\"}"); File.WriteAllBytes(preference, preferenceFuture);
         Reject(() => InstallerText.SavePreference(root, "en"), "future locale preference");
@@ -183,7 +183,7 @@ internal static class SelfTest
         File.WriteAllText(preference, "{\"schemaVersion\":1,\"schemaVersion\":1,\"language\":\"ko\"}");
         Reject(() => InstallerText.SavePreference(root, "en"), "duplicate locale preference");
         File.WriteAllText(preference, "{\"schemaVersion\":1,\"language\":\"ko\"}");
-        InstallerText.Language = "future"; Assert(InstallerText.Get("title") == "GF2 VR 설치 및 관리", "unknown locale lookup");
+        InstallerText.Language = "future"; Assert(InstallerText.Get("title") == "GF2 VR Install & Manage", "unknown locale lookup");
         Assert(InstallerText.Get("unrecorded-key") == InstallerText.Get("unavailable"), "missing key fallback");
         InstallerText.SavePreference(root, "ko");
         File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "installer-validation.json"), Contract.Encode(new

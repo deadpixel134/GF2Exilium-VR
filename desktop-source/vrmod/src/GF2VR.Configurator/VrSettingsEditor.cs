@@ -103,9 +103,15 @@ internal sealed class VrSettingsEditor : IDisposable
     {
         if (Busy) return;
         if (Open) Close();
-        else { Open = true; message = ""; Redraw = true; }
+        else EnsureOpen();
     }
-    internal void EnsureOpen() { if (!Busy) { Open = true; Redraw = true; } }
+    internal void EnsureOpen()
+    {
+        if (Busy) return;
+        Texts.Language = store.LoadLanguage();
+        message = "";
+        Open = Redraw = true;
+    }
     internal void Invalidate() => Redraw = true;
     internal void Close()
     {

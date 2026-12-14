@@ -10,6 +10,8 @@ An unofficial mod for playing GF2 Exilium with a VR headset and controllers. Men
 
 [Download a release](https://github.com/deadpixel134/GF2Exilium-VR/releases) · [Full installation guide](docs/en/INSTALLATION.md) · [Full controls guide](docs/en/USAGE.md)
 
+The installer and settings app use your Windows display language until you choose another language. Unsupported languages default to English. Your choice is saved for this mod across updates. Reopen the VR settings panel to see the latest selection.
+
 ## Requirements and supported environments
 
 - A Windows x64 PC with a working **Haoplay or Steam** installation of GF2 Exilium. The game is not included.
