@@ -54,34 +54,39 @@ Compatible user settings are preserved. If files were modified, use **Repair ins
 3. Start the game normally through the **Haoplay launcher or Steam**, according to your edition. The installer does not launch it.
 4. Keep the game window selected in the Windows foreground for controller input.
 
-## 3. Learn the display and basic controls
+## 3. Controller guide
 
-Menus and 2D screens appear automatically on a **front panel**. Supported 3D scenes use **stereo VR** with head tracking. To operate the original game UI in 3D, tap **left Grip**, bring the auxiliary hand panel into view, then point and click with the right controller. Grip does not hide the automatic 2D front panel.
+<!-- controller-guide:start -->
 
-### General VR controls
+![GF2VR · Default controller layout](docs/images/vr-controls-en.png)
 
-![General VR controls with default hand roles](docs/images/vr-controls-en.png)
+### Default controls
 
-The guides use official Meta Quest 3 Touch Plus artwork. Labels describe GF2VR defaults; see [art credits and button locations](docs/en/CONTROLLER_ART.md).
+If you changed hands or buttons, use your saved bindings.
 
-| Action | Default input |
-|---|---|
-| Aim at the game panel | Point with the right controller |
-| Click / hold and drag | A button or right index Trigger |
-| Back / cancel | B button (`Escape`) |
-| Move the VR viewpoint | Left stick |
-| Turn the view | Right stick — 30° snap by default |
-| World grip / fine positioning | Hold right side Grip and move your hand |
-| Return to the current original-camera reference | Click the physical left stick |
-| Toggle original-camera movement following | Click the physical right stick |
-| Show / hide the 3D auxiliary panel | Tap and release left side Grip |
-| Open VR settings / return to the game panel | Hold left side Grip for 0.8 seconds |
+| Hand | Default input | Action |
+|---|---|---|
+| Left | Tilt stick | Move the viewpoint |
+| Left | Press stick | Return to the game camera |
+| Left | Tap and release Grip | Show or hide the panel |
+| Left | Hold Grip for 0.8 s | VR settings ↔ game panel |
+| Left | Hold Trigger | Game input mode |
+| Right | Tilt stick | Turn in 30° steps |
+| Right | Press stick | Toggle camera position follow |
+| Right | Hold Grip and move hand | Drag the world to fine-tune position |
+| Right | Point at the panel | Aim the pointer |
+| Right | Trigger or A | Select · Hold and move to drag |
+| Right | B | Go back |
 
-Stick movement follows your view direction: looking up or down while moving forward also moves you vertically. **Use right Grip world grip for vertical movement and fine positioning.** Move your hand as if grabbing the world, then release Grip to keep the new viewpoint. World grip starts ON for new/reset settings; existing saved ON/OFF values are retained.
+### VR settings panel
 
-Return the turning stick to center before the next snap. If Trigger pulls disturb your aim, use **A** to click. A stick click means pressing it down, and its left/right function stays on the physical hand even after changing movement-hand settings. After returning the viewpoint, release and press Grip again before another world grip.
+1. Hold **Grip on the panel hand for 0.8 seconds** to open VR settings. A short press toggles the auxiliary panel on release.
+2. Point with the opposite hand and select with Trigger or A. Edit a value with **±** or the keypad and choose **Apply**. After a render scale change, stereo may take 5–10 seconds to return.
+3. If PC and VR edits conflict, choose **Reload** to check the latest values before applying. Choose **Game panel** or hold Grip on the panel hand again for 0.8 seconds to return. Confirm whether to discard any unapplied edits, then release all buttons to resume game controls.
 
-### Game-input mode: WASD, F and Escape
+### Special controls
+
+#### Game-input mode: WASD, F and Escape
 
 ![Game-input mode while holding left Trigger](docs/images/vr-game-input-en.png)
 
@@ -95,6 +100,16 @@ Return the turning stick to center before the next snap. If Trigger pulls distur
 | Return to normal VR controls | Release left Trigger |
 
 X/Y have no additional normal-mode binding with default hand roles. Swapping panel/pointer hands moves normal click/back to X/Y and the game-mode Trigger to the panel hand. The normal click/back swap does not change game mode's physical X/A → F and Y/B → Escape. Distinguish index **Trigger** from side **Grip**.
+
+Menus and 2D screens appear automatically on a **front panel**. Supported 3D scenes use **stereo VR** with head tracking. To operate the original game UI in 3D, tap **left Grip**, bring the auxiliary hand panel into view, then point and click with the right controller. Grip does not hide the automatic 2D front panel.
+
+Stick movement follows your view direction: looking up or down while moving forward also moves you vertically. **Use right Grip world grip for vertical movement and fine positioning.** Move your hand as if grabbing the world, then release Grip to keep the new viewpoint. World grip starts ON for new/reset settings; existing saved ON/OFF values are retained.
+
+Return the turning stick to center before the next snap. If Trigger pulls disturb your aim, use **A** to click. A stick click means pressing it down, and its left/right function stays on the physical hand even after changing movement-hand settings. After returning the viewpoint, release and press Grip again before another world grip.
+
+<!-- controller-guide:end -->
+
+The guides use official Meta Quest 3 Touch Plus artwork. Labels describe GF2VR defaults; see [art credits and button locations](docs/en/CONTROLLER_ART.md).
 
 ### Character contact — Dirty
 
@@ -117,8 +132,6 @@ Open settings from the installer, or run:
 For the usual Haoplay `GF2 Game/GF2_Exilium.exe` layout, the installation root is the **parent of `GF2 Game`**. For Steam or another direct-executable layout, it is the **folder containing `GF2_Exilium.exe`**.
 
 The PC configurator and VR panel support **Korean, English, Japanese and Simplified Chinese**. Hold left Grip for 0.8 seconds to open VR settings. Edit values and select **Save** on PC or **Apply** in VR; supported changes apply to the running game. Settings saved with the game closed take effect at the next launch.
-
-In VR, point at a setting and edit it with **±** or the numeric keypad. If PC and VR edits conflict, choose **Reload** to check the latest values before applying. Choose **Game panel** or hold Grip on the panel hand again for 0.8 seconds to return. Confirm whether to discard any unapplied edits, then release all buttons to resume game controls.
 
 | What to adjust | Settings |
 |---|---|
