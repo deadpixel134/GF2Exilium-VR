@@ -75,7 +75,7 @@ The guides use official Meta Quest 3 Touch Plus artwork. Labels describe GF2VR d
 | Return to the current original-camera reference | Click the physical left stick |
 | Toggle original-camera movement following | Click the physical right stick |
 | Show / hide the 3D auxiliary panel | Tap and release left side Grip |
-| Open VR settings / return to the game panel | Hold left side Grip for 1 second |
+| Open VR settings / return to the game panel | Hold left side Grip for 0.8 seconds |
 
 Stick movement follows your view direction: looking up or down while moving forward also moves you vertically. **Use right Grip world grip for vertical movement and fine positioning.** Move your hand as if grabbing the world, then release Grip to keep the new viewpoint. World grip starts ON for new/reset settings; existing saved ON/OFF values are retained.
 
@@ -116,7 +116,9 @@ Open settings from the installer, or run:
 
 For the usual Haoplay `GF2 Game/GF2_Exilium.exe` layout, the installation root is the **parent of `GF2 Game`**. For Steam or another direct-executable layout, it is the **folder containing `GF2_Exilium.exe`**.
 
-The PC configurator and VR panel support **Korean, English, Japanese and Simplified Chinese**. Hold left Grip for 1 second to open VR settings. Edit values and select **Save** on PC or **Apply** in VR; supported changes apply to the running game. Settings saved with the game closed take effect at the next launch.
+The PC configurator and VR panel support **Korean, English, Japanese and Simplified Chinese**. Hold left Grip for 0.8 seconds to open VR settings. Edit values and select **Save** on PC or **Apply** in VR; supported changes apply to the running game. Settings saved with the game closed take effect at the next launch.
+
+In VR, point at a setting and edit it with **±** or the numeric keypad. If PC and VR edits conflict, choose **Reload** to check the latest values before applying. Choose **Game panel** or hold Grip on the panel hand again for 0.8 seconds to return. Confirm whether to discard any unapplied edits, then release all buttons to resume game controls.
 
 | What to adjust | Settings |
 |---|---|

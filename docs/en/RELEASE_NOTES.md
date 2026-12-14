@@ -2,6 +2,10 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.23
+
+- In both Clean and Dirty, hold Grip on the panel hand for 0.8 seconds to open VR settings or return to the game panel. A short press toggles the auxiliary panel on release. The updated guides cover editing settings and resolving conflicts.
+
 ## 1.3.21
 
 - Dirty reduces repeated vertex and surface calculations near the character. Hand range, physics update frequency and eye resolution are unchanged. Clean receives only a version and package refresh. Choose the ZIP for your existing variant.

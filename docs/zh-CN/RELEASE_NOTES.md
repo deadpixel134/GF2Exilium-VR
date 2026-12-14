@@ -2,6 +2,10 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.23
+
+- Clean和Dirty版均可按住面板手的Grip键0.8秒打开VR设置或返回游戏面板。短按后松开只会切换辅助面板。更新了操作图、设置编辑和处理冲突的说明。
+
 ## 1.3.21
 
 - Dirty 减少了双手靠近角色时重复的顶点和表面计算。反应范围、物理更新频率和双眼分辨率保持不变。Clean 仅更新版本和安装包。请选择与现有版本类型一致的 ZIP。
