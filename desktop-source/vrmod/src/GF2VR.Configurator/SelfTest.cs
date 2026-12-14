@@ -67,6 +67,14 @@ internal static partial class SelfTest
         var defaults = Fields.Defaults()["controller_input.json"]["auxiliaryPanel"]!;
         File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "panel-defaults-native.json"), SettingsStore.Encode(Fields.Defaults()["controller_input.json"]));
         string priorPanelLanguage = Texts.Language;
+        using (var panel = new VrSettingsEditor(store))
+        {
+            panel.Close();
+            store.SaveLanguage("ja");
+            panel.EnsureOpen();
+            Assert(Texts.Language == "ja", "panel reopens in latest desktop language");
+            store.SaveLanguage(priorPanelLanguage);
+        }
         foreach (string language in Texts.Languages) {
             Texts.Language = language;
             Assert(Texts.Get("panelOffsetHelp").Contains("-0.10") && Texts.Get("panelOffsetHelp").Contains("0.01"), "localized captured XYZ defaults");
@@ -445,10 +453,10 @@ internal static partial class SelfTest
         var overflowSpeed = Fields.Clone(store.Documents); overflowSpeed["world_scale.json"]["worldScale"] = 100; overflowSpeed["world_scale.json"]["linkMovementSpeedToWorldScale"] = true; overflowSpeed["navigation.json"]["navigation"]!["movementSpeed"] = 1e307;
         Reject(() => SettingsStore.Validate(overflowSpeed), "effective spatial speed overflow");
         File.WriteAllText(pref, "{\"schemaVersion\":1,\"language\":\"future\",\"retain\":42}");
-        Assert(store.LoadLanguage() == "ko", "unknown language fallback");
+        Assert(store.LoadLanguage() == "en", "unknown language fallback");
         store.SaveLanguage("ja");
         Assert(JsonNode.Parse(File.ReadAllText(pref))!["retain"]!.GetValue<int>() == 42, "language update lost preference");
-        Texts.Language = "future"; Assert(Texts.Get("title") == "GF2 VR 설정", "unknown locale lookup");
+        Texts.Language = "future"; Assert(Texts.Get("title") == "GF2 VR Settings", "unknown locale lookup");
         Assert(Texts.Get("missing.translation") == Texts.Get("unavailable"), "missing key fallback");
         // An invalid existing file blocks load and is never rewritten to defaults.
         var future = Fields.Clone(store.Documents); future["render_quality.json"]["schemaVersion"] = 7;

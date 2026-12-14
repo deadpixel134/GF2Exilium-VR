@@ -10,6 +10,8 @@ GF2 Exilium を VR ヘッドセットとコントローラーで楽しむため�
 
 [リリースをダウンロード](https://github.com/deadpixel134/GF2Exilium-VR/releases) · [詳しいインストール手順](docs/ja/INSTALLATION.md) · [詳しい操作方法](docs/ja/USAGE.md)
 
+インストーラーと設定アプリは、初回起動時に Windows の表示言語を使用します。未対応の言語の場合は英語で表示します。選択した言語はこの MOD に保存され、更新後も維持されます。 VR 設定パネルを開き直すと、最後に選択した言語が反映されます。
+
 ## 必要なものと対応環境
 
 - 正常に起動できるGF2 Exiliumの**Haoplay版またはSteam版**とWindows x64 PC。ゲーム本体は含まれません。

@@ -601,14 +601,7 @@ internal sealed class SettingsStore
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 
-    internal string LoadLanguage()
-    {
-        string file = Path.Combine(Config, "configurator.json"); CheckPath(file);
-        if (!File.Exists(file)) return Texts.Normalize(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-        using var doc = JsonDocument.Parse(ReadBounded(file)!); CheckDuplicates(doc.RootElement);
-        return doc.RootElement.TryGetProperty("language", out var l) && l.ValueKind == JsonValueKind.String
-            ? Texts.Normalize(l.GetString()) : "ko";
-    }
+    internal string LoadLanguage() => GF2VR.Installer.UiPreference.Load(Root);
 
     internal void SaveLanguage(string language)
         => SavePreference(doc => doc["language"] = Texts.Normalize(language));

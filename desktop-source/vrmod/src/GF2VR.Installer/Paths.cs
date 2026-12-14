@@ -181,3 +181,34 @@ internal static class Paths
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 }
+
+// Both desktop applications and the VR surface use the same per-install preference.
+internal static class UiPreference
+{
+    internal static string Normalize(string? tag) => tag?.Trim().Split('-', '_')[0].ToLowerInvariant() switch
+    {
+        "ko" => "ko", "ja" => "ja", "zh" => "zh-CN", _ => "en"
+    };
+
+    internal static string SystemLanguage => Normalize(System.Globalization.CultureInfo.CurrentUICulture.Name);
+
+    internal static string Load(string root)
+    {
+        try
+        {
+            foreach (string file in new[] { "configurator.json", "installer-ui.json" })
+            {
+                var bytes = Paths.Bytes(Paths.Contained(root, "vrmod/config/" + file), 4096);
+                if (bytes == null) continue;
+                using var doc = System.Text.Json.JsonDocument.Parse(bytes);
+                Contract.Duplicates(doc.RootElement);
+                if (doc.RootElement.TryGetProperty("schemaVersion", out var version) && version.GetInt32() != 1)
+                    return "en";
+                if (doc.RootElement.TryGetProperty("language", out var code))
+                    return Normalize(code.GetString());
+            }
+            return SystemLanguage;
+        }
+        catch { return "en"; }
+    }
+}

@@ -348,7 +348,7 @@ internal sealed partial class MainForm : Form
             candidate.CaptureRuntimeBaseline();
             // A damaged preference cannot replace valid runtime settings with defaults.
             string locale;
-            try { locale = candidate.LoadLanguage(); } catch { locale = "ko"; }
+            try { locale = candidate.LoadLanguage(); } catch { locale = "en"; }
             store = candidate; rootBox.Text = candidate.Root; editing = Fields.Clone(candidate.Documents); panelConfigurationTouched = false; pcOutputConfigurationTouched = false;
             Texts.Language = locale;
             Translate(); ApplyControls(); dirty = false; SetStatus("loaded"); UpdateSave();
