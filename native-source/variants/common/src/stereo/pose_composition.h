@@ -77,8 +77,8 @@ static int pose_compose(const PoseMath *m,const UnityTrackingInput *input,
         double difference=angles[i]-neutral[i];
         delta[i]=m->atan2(m->sin(difference),m->cos(difference));
     }
-    /* Default pitch is zero; the main follow policy supplies live authored pitch.
-       Physical reference/deltas stay independent from source animation. */
+    /* Main-camera anchors stay level. Physical head motion and manual
+       stick pitch remain independent of source animation. */
     double source_yaw=m->atan2(m->sin(anchor->yaw),m->cos(anchor->yaw));
 #ifdef GF2VR_NAVIGATION_POSE
     double artificial[2]={0};float locomotion_offset[3]={0};

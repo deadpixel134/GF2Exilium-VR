@@ -12,6 +12,8 @@ An unofficial mod for playing GF2 Exilium with a VR headset and controllers. Men
 
 The installer and settings app use your Windows display language until you choose another language. Unsupported languages default to English. Your choice is saved for this mod across updates. Reopen the VR settings panel to see the latest selection.
 
+Camera follow tracks position and horizontal direction while keeping the view level. Look up or down by moving your head.
+
 ## Requirements and supported environments
 
 - A Windows x64 PC with a working **Haoplay or Steam** installation of GF2 Exilium. The game is not included.

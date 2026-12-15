@@ -2,6 +2,10 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.25
+
+Fixed the apparent arc in the background when turning your head left or right. Clean and Dirty now ignore the game camera’s pitch, including after scene changes and viewpoint resets. Returning the viewpoint clears manual stick pitch. If you press the left stick while looking down, the view will be level again when you straighten your head. [#23](https://github.com/deadpixel134/GF2Exilium-VR/issues/23)
+
 ## 1.3.24
 
 The guide now opens with a controller diagram, followed by default controls, the VR settings panel and special controls. Button bindings and saved settings are unchanged. Separate diagrams show normal VR controls and game input while holding left Trigger. The guide covers both Clean and Dirty.
