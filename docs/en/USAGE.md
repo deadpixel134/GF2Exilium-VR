@@ -98,6 +98,8 @@ The following controls work in the 3D VR view. They mean **pressing the stick do
 | Physical left stick click | Returns a viewpoint changed by world grip or stick movement to the current original-camera reference. |
 | Physical right stick click | Toggles whether to follow the original camera's movement. |
 
+Camera follow tracks position and horizontal direction while keeping the view level. Look up or down by moving your head. Returning the viewpoint clears manual stick pitch. If you press the left stick while looking down, the view will be level again when you straighten your head.
+
 The left and right click roles do not change when you change the movement-hand setting. Camera following controls whether to follow the original camera's movement; it is separate from looking around with your head or moving manually.
 
 To use world grip again after returning your viewpoint, release any Grip you were holding and press it again. Camera following toggled with right stick click lasts only for the current game session. Save its startup value separately in the configurator for the next launch.

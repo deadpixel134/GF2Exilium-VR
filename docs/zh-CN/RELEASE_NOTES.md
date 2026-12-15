@@ -2,6 +2,10 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.25
+
+修复了左右转头时背景沿弧线上下偏移的问题。Clean 和 Dirty 版均不再继承游戏相机的俯仰角，切换场景或重置视角后也会保持这一行为。 重置视角会清除用摇杆调整的俯仰角。即使低头时按下左摇杆，抬头平视后视野也会恢复水平。 [#23](https://github.com/deadpixel134/GF2Exilium-VR/issues/23)
+
 ## 1.3.24
 
 操作指南统一按照控制器示意图、默认操作、VR设置面板、特殊操作的顺序编排。按键分配和已保存的设置保持不变。 常规VR操作与按住左扳机键时的游戏操作分图说明。Clean和Dirty版共用本指南。

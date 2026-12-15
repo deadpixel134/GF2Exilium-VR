@@ -2,6 +2,10 @@
 
 [한국어](../ko/RELEASE_NOTES.md) | [English](../en/RELEASE_NOTES.md) | [日本語](../ja/RELEASE_NOTES.md) | [简体中文](../zh-CN/RELEASE_NOTES.md)
 
+## 1.3.25
+
+고개를 좌우로 돌릴 때 배경이 양쪽에서 위아래로 휘어 보이던 문제를 수정했습니다. Clean과 Dirty 모두 장면 전환과 시점 복귀 때 게임 카메라의 상하 기울기를 적용하지 않습니다. 시점 복귀 시 스틱으로 조절한 상하 각도는 초기화됩니다. 이때 고개를 숙이고 있어도 다시 정면을 보면 시야가 수평으로 돌아옵니다. [#23](https://github.com/deadpixel134/GF2Exilium-VR/issues/23)
+
 ## 1.3.24
 
 컨트롤러 그림, 기본 조작표, VR 설정 패널, 특수 조작 순으로 안내를 통일했습니다. 버튼 배치와 사용자 설정은 그대로입니다. 일반 VR 조작과 왼손 Trigger 게임 조작을 별도 그림으로 안내합니다. Clean과 Dirty 모두 같은 안내서를 사용합니다.
